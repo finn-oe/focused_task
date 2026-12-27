@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:focused_task/core/l10n/l10n.dart';
+import 'package:focused_task/core/platform/desktop.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/keyboard.dart';
@@ -13,6 +14,8 @@ import 'package:focused_task/features/breaks/domain/interval_planner.dart';
 import 'package:focused_task/features/sessions/domain/focus_session.dart';
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/focus_notifier.dart';
+import 'package:focused_task/features/tasks/presentation/focus_mode/widgets/focus_shortcuts.dart';
+import 'package:focused_task/features/tasks/presentation/focus_mode/widgets/mini_timer.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/widgets/timer_box.dart';
 
 class FocusScreen extends ConsumerStatefulWidget {
@@ -47,6 +50,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   }
 
   Future<void> _exitToPlan() async {
+    await ref.read(miniTimerProvider.notifier).exit();
     await ref.read(focusModeNotifierProvider.notifier).exitFocus();
     if (!mounted) return;
     // "Parked for later" and the like belong to focus; they must not cover the plan.
@@ -72,19 +76,51 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     await ref.read(focusModeNotifierProvider.notifier).dismissAlarm();
   }
 
+  Future<void> _confirmExit() async {
+    await ref.read(miniTimerProvider.notifier).exit();
+    if (!mounted || !await confirmExitFocus(context) || !mounted) return;
+    await _exitToPlan();
+  }
+
+  /// Pauses or resumes. The full window shows a pause on the pause screen, the mini timer stays where it is.
+  Future<void> _togglePause() async {
+    final state = ref.read(focusModeNotifierProvider);
+    final notifier = ref.read(focusModeNotifierProvider.notifier);
+    if (state.currentTask == null) return;
+    if (state.isPaused) {
+      await notifier.resumeSession();
+      return;
+    }
+    await notifier.pauseSession();
+    if (mounted && !ref.read(miniTimerProvider)) context.go(AppRoutes.pause);
+  }
+
+  Future<void> _expand() async {
+    await ref.read(miniTimerProvider.notifier).exit();
+    if (!mounted) return;
+    final state = ref.read(focusModeNotifierProvider);
+    if (state.isPaused && state.currentTask != null) context.go(AppRoutes.pause);
+  }
+
+  /// The mini timer has no room for what comes next (alarm, break, finished), so the window is restored first.
+  Future<void> _leaveMiniThen(VoidCallback next) async {
+    await ref.read(miniTimerProvider.notifier).exit();
+    if (mounted) next();
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<FocusModeState>(focusModeNotifierProvider, (previous, next) {
       if (!mounted) return;
       if (previous?.shouldShowFinishedForToday != true && next.shouldShowFinishedForToday && !next.isLoading) {
         ref.read(focusModeNotifierProvider.notifier).clearFinishedForToday();
-        context.go(AppRoutes.finishedForToday);
+        _leaveMiniThen(() => context.go(AppRoutes.finishedForToday));
       }
       if (previous?.shouldShowAlarm != true && next.shouldShowAlarm) {
-        _showAlarmDialog();
+        _leaveMiniThen(_showAlarmDialog);
       }
       if (previous?.isOnBreak != true && next.isOnBreak) {
-        context.go(AppRoutes.breakTime);
+        _leaveMiniThen(() => context.go(AppRoutes.breakTime));
       }
       showWelcomeBack(context, ref, next);
     });
@@ -94,9 +130,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final settings = ref.watch(settingsNotifierProvider);
     final category = ref.watch(categoriesNotifierProvider.select((categories) => categories.byId(widget.request.categoryId)));
     final minimal = settings.focusMinimalLayout;
+    final mini = ref.watch(miniTimerProvider);
+    final hasMiniTimer = ref.watch(desktopShellProvider).isSupported;
 
     return FocusLifecycleObserver(
-      pauseOnBackground: settings.pauseOnBackground,
+      // The mini timer is meant to be used next to other apps.
+      pauseOnBackground: settings.pauseOnBackground && !mini,
       // Closing the desktop window must not leave the session running.
       onExitRequested: () => notifier.pauseSession(reason: EndReason.exited),
       onBackground: () async {
@@ -106,7 +145,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         context.go(AppRoutes.pause);
       },
       onResume: () {},
-      onLeave: notifier.appLeft,
+      onLeave: mini ? null : notifier.appLeft,
       onReturn: notifier.appReturned,
       child: PopScope(
         canPop: false,
@@ -114,35 +153,47 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _exitToPlan();
         },
-        child: Scaffold(
-          appBar: minimal
-              ? null
-              : AppBar(
-                  title: Text(category == null ? context.l10n.focusTitle : context.l10n.focusTitleCategory(category.name)),
-                  scrolledUnderElevation: 0.0,
-                  surfaceTintColor: Colors.transparent,
-                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                  leading: IconButton(tooltip: context.l10n.focusExitTooltip, onPressed: _exitToPlan, icon: const Icon(Icons.close)),
-                  actions: [
-                    if (state.currentTask != null) const _DistractedButton(),
-                    IconButton(
-                      tooltip: context.l10n.focusMinimalLayout,
-                      onPressed: () => ref.read(settingsNotifierProvider.notifier).setFocusMinimalLayout(true),
-                      icon: const Icon(Icons.fullscreen),
-                    ),
-                  ],
-                ),
-          body: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : minimal
-              ? _MinimalFocusBody(state: state, onComplete: notifier.completeCurrentTask)
-              : _FocusBody(
-                  state: state,
-                  onComplete: () async {
-                    await notifier.completeCurrentTask();
-                  },
-                  onExit: _exitToPlan,
-                ),
+        child: FocusShortcuts(
+          onPauseResume: _togglePause,
+          onComplete: state.currentTask == null ? null : notifier.completeCurrentTask,
+          onSkip: state.upNext == null ? null : notifier.skipCurrentTask,
+          onExit: _confirmExit,
+          hasHelp: !mini,
+          child: Scaffold(
+            appBar: minimal || mini
+                ? null
+                : AppBar(
+                    title: Text(category == null ? context.l10n.focusTitle : context.l10n.focusTitleCategory(category.name)),
+                    scrolledUnderElevation: 0.0,
+                    surfaceTintColor: Colors.transparent,
+                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                    leading: IconButton(tooltip: context.l10n.focusExitTooltip, onPressed: _exitToPlan, icon: const Icon(Icons.close)),
+                    actions: [
+                      if (state.currentTask != null) const _DistractedButton(),
+                      if (hasMiniTimer && state.currentTask != null) const _MiniTimerButton(),
+                      if (isDesktop)
+                        IconButton(tooltip: context.l10n.focusShortcutsTitle, onPressed: () => showShortcutsDialog(context), icon: const Icon(Icons.keyboard_outlined)),
+                      IconButton(
+                        tooltip: context.l10n.focusMinimalLayout,
+                        onPressed: () => ref.read(settingsNotifierProvider.notifier).setFocusMinimalLayout(true),
+                        icon: const Icon(Icons.fullscreen),
+                      ),
+                    ],
+                  ),
+            body: state.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : mini
+                ? MiniTimer(state: state, onExpand: _expand, onPauseResume: _togglePause, onComplete: notifier.completeCurrentTask)
+                : minimal
+                ? _MinimalFocusBody(state: state, onComplete: notifier.completeCurrentTask)
+                : _FocusBody(
+                    state: state,
+                    onComplete: () async {
+                      await notifier.completeCurrentTask();
+                    },
+                    onExit: _exitToPlan,
+                  ),
+          ),
         ),
       ),
     );
@@ -311,6 +362,16 @@ class _DistractedButton extends ConsumerWidget {
   }
 }
 
+/// Shrinks the desktop window to the always-on-top mini timer.
+class _MiniTimerButton extends ConsumerWidget {
+  const _MiniTimerButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return IconButton(tooltip: context.l10n.focusMiniTimer, onPressed: () => ref.read(miniTimerProvider.notifier).enter(), icon: const Icon(Icons.picture_in_picture_alt));
+  }
+}
+
 /// Minimal layout: a large timer, the task title, the main button and the thought inbox – nothing else.
 class _MinimalFocusBody extends ConsumerWidget {
   const _MinimalFocusBody({required this.state, required this.onComplete});
@@ -323,11 +384,7 @@ class _MinimalFocusBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final task = state.currentTask;
-    final target = task?.targetDurationMinutes;
-    final elapsed = state.currentTaskDuration;
-    final remaining = target == null ? null : Duration(minutes: target) - elapsed;
-    final overdue = remaining != null && remaining.isNegative;
-    final timer = remaining == null ? elapsed.toClockString() : (overdue ? '+${remaining.toClockString()}' : remaining.toClockString());
+    final (timer, overdue) = focusTimerText(state);
 
     return SafeArea(
       child: Stack(
@@ -370,10 +427,16 @@ class _MinimalFocusBody extends ConsumerWidget {
           Positioned(
             top: 4,
             right: 4,
-            child: IconButton(
-              tooltip: l10n.focusFullLayout,
-              onPressed: () => ref.read(settingsNotifierProvider.notifier).setFocusMinimalLayout(false),
-              icon: const Icon(Icons.fullscreen_exit),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (task != null && ref.watch(desktopShellProvider).isSupported) const _MiniTimerButton(),
+                IconButton(
+                  tooltip: l10n.focusFullLayout,
+                  onPressed: () => ref.read(settingsNotifierProvider.notifier).setFocusMinimalLayout(false),
+                  icon: const Icon(Icons.fullscreen_exit),
+                ),
+              ],
             ),
           ),
         ],

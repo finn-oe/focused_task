@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -76,18 +76,12 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('de'), Locale('en')];
@@ -605,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @pauseMessage.
   ///
   /// In en, this message translates to:
-  /// **'Focus paused while app is in background.'**
+  /// **'Focus is paused. No time is counted.'**
   String get pauseMessage;
 
   /// No description provided for @pauseResume.
@@ -2557,6 +2551,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete “{title}” only on this day, or this and all following ones? Tracked time stays in the statistics.'**
   String taskRepeatDeleteMessage(String title);
+
+  /// No description provided for @focusMiniTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini timer'**
+  String get focusMiniTimer;
+
+  /// No description provided for @focusMiniExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the full window'**
+  String get focusMiniExpand;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focusPause;
+
+  /// No description provided for @focusResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get focusResume;
+
+  /// No description provided for @focusShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get focusShortcutsTitle;
+
+  /// No description provided for @focusShortcutPauseResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause or resume'**
+  String get focusShortcutPauseResume;
+
+  /// No description provided for @focusShortcutSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip task'**
+  String get focusShortcutSkip;
+
+  /// No description provided for @focusShortcutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show keyboard shortcuts'**
+  String get focusShortcutHelp;
+
+  /// No description provided for @focusKeySpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get focusKeySpace;
+
+  /// No description provided for @focusKeyControlEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl + Enter'**
+  String get focusKeyControlEnter;
+
+  /// No description provided for @focusKeyCommandEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'⌘ + Enter'**
+  String get focusKeyCommandEnter;
+
+  /// No description provided for @focusKeyEscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc'**
+  String get focusKeyEscape;
+
+  /// No description provided for @focusExitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit focus?'**
+  String get focusExitConfirmTitle;
+
+  /// No description provided for @focusExitConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tracked time is saved.'**
+  String get focusExitConfirmMessage;
+
+  /// No description provided for @trayShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Focused Task'**
+  String get trayShow;
+
+  /// No description provided for @trayStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get trayStartFocus;
+
+  /// No description provided for @trayPauseFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause focus'**
+  String get trayPauseFocus;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// No description provided for @trayTooltipRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} – {time} left'**
+  String trayTooltipRemaining(String title, String time);
+
+  /// No description provided for @trayTooltipOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} – {time} over'**
+  String trayTooltipOver(String title, String time);
+
+  /// No description provided for @trayTooltipElapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} – {time}'**
+  String trayTooltipElapsed(String title, String time);
+
+  /// No description provided for @trayTooltipPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} – paused'**
+  String trayTooltipPaused(String title);
+
+  /// No description provided for @trayTooltipBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break – {time} left'**
+  String trayTooltipBreak(String time);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focused_task/core/database/app_database.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
+import 'package:focused_task/core/services/desktop_shell.dart';
 import 'package:focused_task/core/services/notification_service.dart';
 import 'package:focused_task/core/services/target_alarm.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
@@ -28,9 +29,11 @@ import 'package:focused_task/features/tasks/data/repositories/task_repository_im
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/features/tasks/domain/repositories/i_task_repository.dart';
 import 'package:focused_task/features/tasks/domain/stats/stats_report.dart';
+import 'package:focused_task/features/tasks/presentation/desktop/desktop_tray_notifier.dart';
 import 'package:focused_task/features/settings/presentation/settings_notifier.dart';
 import 'package:focused_task/features/settings/presentation/settings_state.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/focus_notifier.dart';
+import 'package:focused_task/features/tasks/presentation/focus_mode/mini_timer_notifier.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/plan_notifier.dart';
 import 'package:focused_task/features/tasks/presentation/stats/stats_range.dart';
 
@@ -50,6 +53,15 @@ final notificationServiceProvider = Provider<NotificationService>((ref) => creat
 
 /// Target-duration alarm. Overridden in `main()` with an initialized instance, and with fakes in tests.
 final targetAlarmProvider = Provider<TargetAlarm>((ref) => createTargetAlarm(notifications: ref.watch(notificationServiceProvider)));
+
+/// Desktop window and tray (#29). Overridden in `main()` with the platform's implementation and with a fake in tests.
+final desktopShellProvider = Provider<DesktopShell>((ref) => const NoDesktopShell());
+
+/// Whether focus mode shows the small always-on-top timer (#29).
+final miniTimerProvider = NotifierProvider<MiniTimerNotifier, bool>(MiniTimerNotifier.new);
+
+/// Keeps the tray menu and tooltip up to date and handles them (#29). Listened to by the app root.
+final desktopTrayProvider = NotifierProvider<DesktopTrayNotifier, void>(DesktopTrayNotifier.new);
 
 final taskRepositoryProvider = Provider<ITaskRepository>((ref) {
   return TaskRepositoryImpl(ref.watch(appDatabaseProvider));

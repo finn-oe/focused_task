@@ -301,7 +301,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pauseTitle => 'Pausiert';
 
   @override
-  String get pauseMessage => 'Der Fokus wurde pausiert, weil die App im Hintergrund war.';
+  String get pauseMessage => 'Der Fokus ist pausiert. Es wird keine Zeit erfasst.';
 
   @override
   String get pauseResume => 'Fokus fortsetzen';
@@ -1478,5 +1478,84 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String taskRepeatDeleteMessage(String title) {
     return '„$title“ nur an diesem Tag löschen oder auch alle folgenden? Erfasste Zeit bleibt in der Statistik.';
+  }
+
+  @override
+  String get focusMiniTimer => 'Mini-Timer';
+
+  @override
+  String get focusMiniExpand => 'Zurück zum ganzen Fenster';
+
+  @override
+  String get focusPause => 'Pausieren';
+
+  @override
+  String get focusResume => 'Fortsetzen';
+
+  @override
+  String get focusShortcutsTitle => 'Tastenkürzel';
+
+  @override
+  String get focusShortcutPauseResume => 'Pausieren oder fortsetzen';
+
+  @override
+  String get focusShortcutSkip => 'Aufgabe überspringen';
+
+  @override
+  String get focusShortcutHelp => 'Tastenkürzel anzeigen';
+
+  @override
+  String get focusKeySpace => 'Leertaste';
+
+  @override
+  String get focusKeyControlEnter => 'Strg + Eingabe';
+
+  @override
+  String get focusKeyCommandEnter => '⌘ + Eingabe';
+
+  @override
+  String get focusKeyEscape => 'Esc';
+
+  @override
+  String get focusExitConfirmTitle => 'Fokus beenden?';
+
+  @override
+  String get focusExitConfirmMessage => 'Deine erfasste Zeit ist gespeichert.';
+
+  @override
+  String get trayShow => 'Focused Task anzeigen';
+
+  @override
+  String get trayStartFocus => 'Fokus starten';
+
+  @override
+  String get trayPauseFocus => 'Fokus pausieren';
+
+  @override
+  String get trayQuit => 'Beenden';
+
+  @override
+  String trayTooltipRemaining(String title, String time) {
+    return '$title – noch $time';
+  }
+
+  @override
+  String trayTooltipOver(String title, String time) {
+    return '$title – $time drüber';
+  }
+
+  @override
+  String trayTooltipElapsed(String title, String time) {
+    return '$title – $time';
+  }
+
+  @override
+  String trayTooltipPaused(String title) {
+    return '$title – pausiert';
+  }
+
+  @override
+  String trayTooltipBreak(String time) {
+    return 'Pause – noch $time';
   }
 }
