@@ -1,0 +1,2 @@
+• Desktop (Windows, macOS, Linux): ein Mini-Timer, der im Vordergrund bleibt, ein Tray-Symbol, Tastenkürzel im Fokus und ein Fenster, das sich Größe und Position merkt.
+• Pausenansicht: klarerer Hinweistext.

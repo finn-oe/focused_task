@@ -3,6 +3,18 @@
 All notable changes to Focused Task. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 Every merged pull request is released as its own version (see "Releases" in `CLAUDE.md`).
 
+## [1.20.0] - 2026-12-27
+
+### Added
+- **Mini timer** (Windows, macOS, Linux): a button in focus mode shrinks the window to a small frameless timer that stays on top of other apps, with the task, the time, pause and complete. Working in other apps next to it doesn't count as an interruption. (#29)
+- **Tray / menu bar icon** (desktop): Show, Start/Pause focus, Complete task and Quit; while you focus, its tooltip shows the remaining time (not on Linux). Quit ends the running session first. (#29)
+- **Keyboard shortcuts** in focus mode (desktop): Space pause/resume, Ctrl/Cmd+Enter complete, S skip, Esc exit (with confirmation), ? shows the list. (#29)
+- The desktop app remembers the window's size and position. (#29)
+
+### Changed
+- The pause screen says that focus is paused and no time is counted, instead of blaming the app being in the background. (#29)
+- Building for Linux now needs `libayatana-appindicator3-dev`. (#29)
+
 ## [1.19.0] - 2026-11-20
 
 ### Added

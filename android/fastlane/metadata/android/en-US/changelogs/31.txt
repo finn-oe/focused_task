@@ -1,0 +1,2 @@
+• Desktop (Windows, macOS, Linux): a mini timer that stays on top, a tray icon, keyboard shortcuts in focus mode, and the window remembers its size and position.
+• Pause screen: clearer wording.
