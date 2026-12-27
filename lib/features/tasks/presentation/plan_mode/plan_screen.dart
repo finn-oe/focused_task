@@ -9,6 +9,7 @@ import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/category_palette.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/core/utils/duration_extensions.dart';
 import 'package:focused_task/features/inbox/presentation/inbox_review_sheet.dart';
@@ -22,6 +23,7 @@ import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/rollo
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/session_recovery_dialog.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_list_item.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_move_feedback.dart';
+import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_pane.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_schedule_chips.dart';
 
 /// Tasks of one day. The day comes from the URL (`/plan?date=YYYY-MM-DD`, missing = today) and the plan notifier
@@ -39,6 +41,9 @@ class PlanScreen extends ConsumerStatefulWidget {
 class _PlanScreenState extends ConsumerState<PlanScreen> {
   bool _recoveryHandled = false;
 
+  /// The task form beside the list on wide windows.
+  final _pane = TaskPaneController();
+
   DateTime get _today => clock.now().dateOnly;
 
   DateTime get _shownDay => widget.day ?? _today;
@@ -53,7 +58,24 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   @override
   void didUpdateWidget(PlanScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.day != widget.day) _followRoute();
+    if (oldWidget.day != widget.day) {
+      _followRoute();
+      _closeUnchangedPane();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pane.dispose();
+    super.dispose();
+  }
+
+  /// Another day: an untouched form belongs to the old one. Unsaved changes stay.
+  void _closeUnchangedPane() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final shown = _pane.value;
+      if (mounted && shown != null && !shown.hasChanges) _pane.clear();
+    });
   }
 
   /// Providers must not change while widgets build, so the notifier follows the route right after.
@@ -70,13 +92,21 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 
   void _nextDay() => _goToDay(_shownDay.addDays(1));
 
-  void _addTask() => context.push(AppRoutes.taskForm);
+  void _addTask() {
+    if (MediaQuery.sizeOf(context).width >= twoPaneWidth) {
+      _pane.open(null);
+    } else {
+      context.push(AppRoutes.taskForm);
+    }
+  }
 
   /// Starts focus on the shown day; asks first when working ahead or when open tasks would move to today.
   Future<void> _startFocus() async {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final notifier = ref.read(planModeNotifierProvider.notifier);
+    // Focus leaves the plan, so unsaved changes in the side pane are settled first.
+    if (!await _pane.close() || !mounted) return;
     final today = _today;
     String date(DateTime day) => DateFormat.yMMMEd(locale).format(day);
     Future<bool> confirm(String title, String message, String action) async {
@@ -162,6 +192,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     // Without categories the board would be a single group; the plan stays the plain list.
     final showBoard = hasCategories && view == PlanView.board;
 
+    final wide = MediaQuery.sizeOf(context).width >= twoPaneWidth;
+
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): _previousDay,
@@ -171,55 +203,104 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       },
       child: Focus(
         autofocus: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < 560;
-            return Scaffold(
-              appBar: AppBar(
-                titleSpacing: 4,
-                title: _DayNavigator(
-                  label: relativeDayLabel(context, shownDay, today: today),
-                  onPrevious: _previousDay,
-                  onNext: _nextDay,
-                  onPick: _pickDay,
-                ),
-                actions: [
-                  const TodayGoalRing(),
-                  if (hasCategories) _ViewToggle(board: showBoard),
-                  if (!shownDay.isSameDate(today))
-                    compact
-                        ? IconButton(tooltip: l10n.commonToday, onPressed: () => _goToDay(today), icon: const Icon(Icons.today))
-                        : Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ActionChip(label: Text(l10n.commonToday), avatar: const Icon(Icons.today), onPressed: () => _goToDay(today)),
-                          ),
-                  if (compact)
-                    IconButton.filled(
-                      tooltip: l10n.planStartFocus,
-                      onPressed: _startFocus,
-                      // The app bar's action icon colour would override the filled button's foreground.
-                      icon: Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.onPrimary),
-                    )
-                  else
-                    FilledButton.icon(onPressed: _startFocus, icon: const Icon(Icons.play_arrow), label: Text(l10n.planStartFocus)),
-                  const SizedBox(width: 8),
-                ],
-              ),
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const ParkedThoughtsBanner(),
-                  if (shownDay.isSameDate(today)) const OverdueBanner(),
-                  Expanded(
-                    child: showBoard ? const CategoryBoard() : _DayTasks(onSwipeToPrevious: _previousDay, onSwipeToNext: _nextDay),
+        child: _TwoPane(
+          controller: _pane,
+          wide: wide,
+          list: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 560 * textScaleOf(context);
+              return Scaffold(
+                appBar: AppBar(
+                  titleSpacing: 4,
+                  title: _DayNavigator(
+                    label: relativeDayLabel(context, shownDay, today: today),
+                    onPrevious: _previousDay,
+                    onNext: _nextDay,
+                    onPick: _pickDay,
                   ),
-                ],
-              ),
-              floatingActionButton: FloatingActionButton.extended(onPressed: _addTask, icon: const Icon(Icons.add), label: Text(l10n.planAddTask)),
-            );
-          },
+                  actions: [
+                    const TodayGoalRing(),
+                    if (hasCategories) _ViewToggle(board: showBoard),
+                    if (!shownDay.isSameDate(today))
+                      compact
+                          ? IconButton(tooltip: l10n.commonToday, onPressed: () => _goToDay(today), icon: const Icon(Icons.today))
+                          : Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ActionChip(label: Text(l10n.commonToday), avatar: const Icon(Icons.today), onPressed: () => _goToDay(today)),
+                            ),
+                    if (compact)
+                      IconButton.filled(
+                        tooltip: l10n.planStartFocus,
+                        onPressed: _startFocus,
+                        // The app bar's action icon colour would override the filled button's foreground.
+                        icon: Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.onPrimary),
+                      )
+                    else
+                      FilledButton.icon(onPressed: _startFocus, icon: const Icon(Icons.play_arrow), label: Text(l10n.planStartFocus)),
+                    const SizedBox(width: 8),
+                  ],
+                ),
+                body: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const ParkedThoughtsBanner(),
+                    if (shownDay.isSameDate(today)) const OverdueBanner(),
+                    Expanded(
+                      child: showBoard ? const CategoryBoard() : _DayTasks(onSwipeToPrevious: _previousDay, onSwipeToNext: _nextDay),
+                    ),
+                  ],
+                ),
+                floatingActionButton: FloatingActionButton.extended(onPressed: _addTask, icon: const Icon(Icons.add), label: Text(l10n.planAddTask)),
+              );
+            },
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// The plan's list and, on wide windows, the task form beside it. A form that is open when the window gets narrow
+/// covers the list until it is closed.
+class _TwoPane extends StatelessWidget {
+  const _TwoPane({required this.controller, required this.wide, required this.list});
+
+  final TaskPaneController controller;
+  final bool wide;
+  final Widget list;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, selection, _) {
+        final showPane = wide || selection != null;
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final paneWidth = wide ? (constraints.maxWidth * 0.42).clamp(360.0, 520.0) : constraints.maxWidth;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Always in the tree, so the list keeps its state while the window changes.
+                Expanded(
+                  child: Offstage(
+                    offstage: !wide && selection != null,
+                    child: wide ? TaskPaneScope(controller: controller, child: list) : list,
+                  ),
+                ),
+                if (showPane) ...[
+                  if (wide) const VerticalDivider(width: 1, thickness: 1),
+                  SizedBox(
+                    key: const Key('planTaskPane'),
+                    width: paneWidth,
+                    child: TaskPane(selection: selection, onClose: controller.clear),
+                  ),
+                ],
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -284,7 +365,7 @@ class _CategoryFilterBar extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
             child: TextButton.icon(
-              onPressed: () => context.go(AppRoutes.focusFor(FocusRequest(state.selectedDay, categoryId: selected.id))),
+              onPressed: () => leavePlanFor(context, AppRoutes.focusFor(FocusRequest(state.selectedDay, categoryId: selected.id))),
               icon: const Icon(Icons.play_circle_outline),
               label: Text(l10n.planFocusOnCategory(selected.name)),
             ),

@@ -178,9 +178,9 @@ void main() {
       final repository = mixedDay();
       await pumpPlan(tester, repository);
       // The round completion toggle at the start of the task's row.
-      Finder toggleOf(String title, IconData icon) => find.descendant(of: find.widgetWithText(ListTile, title), matching: find.byIcon(icon));
+      Finder toggleOf(String title) => find.descendant(of: find.widgetWithText(ListTile, title), matching: find.byType(Checkbox));
 
-      await tester.tap(toggleOf('B', Icons.circle_outlined));
+      await tester.tap(toggleOf('B'));
       await tester.pumpAndSettle();
 
       expect(repository.task(3).isCompleted, isTrue);
@@ -189,7 +189,7 @@ void main() {
 
       await tester.tap(find.text('Completed (3)'));
       await tester.pumpAndSettle();
-      await tester.tap(toggleOf('B', Icons.check));
+      await tester.tap(toggleOf('B'));
       await tester.pumpAndSettle();
 
       expect(repository.task(3).isCompleted, isFalse);

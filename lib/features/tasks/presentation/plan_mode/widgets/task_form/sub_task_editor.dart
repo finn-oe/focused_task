@@ -88,6 +88,9 @@ class _SubTaskEditorState extends State<SubTaskEditor> {
                   children: [
                     Checkbox(
                       value: row.todo.isCompleted,
+                      semanticLabel: row.todo.isCompleted ? l10n.taskMarkNotDone(row.todo.title) : l10n.taskMarkDone(row.todo.title),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      visualDensity: VisualDensity.standard,
                       onChanged: (value) {
                         row.todo = row.todo.copyWith(isCompleted: value ?? false);
                         _changed();
@@ -97,7 +100,11 @@ class _SubTaskEditorState extends State<SubTaskEditor> {
                       child: TextFormField(
                         onTapOutside: unfocusOnTapOutside,
                         initialValue: row.todo.title,
-                        decoration: const InputDecoration(border: InputBorder.none, isDense: true),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          isDense: true,
+                          constraints: BoxConstraints(minHeight: kMinInteractiveDimension),
+                        ),
                         onChanged: (value) {
                           row.todo = row.todo.copyWith(title: value);
                           _changed();

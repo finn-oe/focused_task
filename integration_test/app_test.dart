@@ -186,10 +186,7 @@ void main() {
   });
   testWidgets('calendar: see the week, move a task to another day, open a day from the month', (tester) async {
     // Phone width: the week is an agenda with "Move to…".
-    tester.view.physicalSize = const Size(400, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final app = await TestApp.start(tester);
+    final app = await TestApp.start(tester, size: const Size(400, 800));
     final tasks = TaskRepositoryImpl(app.database);
     final today = DateTime.now().dateOnly;
     final id = await tasks.createTask(title: 'Weekly review', assignedDate: today, sortOrder: 'a0');
@@ -257,10 +254,8 @@ void main() {
 
   testWidgets('daily goal: set it in the settings, see the ring, the summary of today and the streak', (tester) async {
     // Tall enough for the goal dropdown and its menu; the desktop window size differs per machine.
-    tester.view.physicalSize = const Size(1000, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final app = await TestApp.start(tester);
+
+    final app = await TestApp.start(tester, size: const Size(1000, 1200));
     final tasks = TaskRepositoryImpl(app.database);
     final id = await tasks.createTask(title: 'Write report', assignedDate: DateTime.now(), sortOrder: 'a0');
     await tester.settle();
@@ -364,7 +359,7 @@ void main() {
     await tester.tapAndSettle(find.text('Plan').first);
     expect(find.text('Completed (1)'), findsNothing, reason: 'nothing completed yet');
 
-    await tester.tapAndSettle(find.descendant(of: find.widgetWithText(ListTile, 'Groceries'), matching: find.byIcon(Icons.circle_outlined)));
+    await tester.tapAndSettle(find.descendant(of: find.widgetWithText(ListTile, 'Groceries'), matching: find.byType(Checkbox)));
     expect(find.text('Completed (1)'), findsOneWidget);
     expect(find.text('Groceries'), findsNothing, reason: 'collapsed by default');
 
@@ -376,12 +371,9 @@ void main() {
   });
 
   testWidgets('intervals: a break left open by a crash is closed without asking; turned on, focus shows the next break', (tester) async {
-    // The desktop window size differs per machine (and on CI); this size keeps every control on screen.
-    tester.view.physicalSize = const Size(1000, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final app = await TestApp.start(
       tester,
+      size: const Size(1000, 1200),
       seed: (database) async {
         await TaskRepositoryImpl(database).createTask(title: 'Deep work', assignedDate: DateTime.now(), sortOrder: 'a0');
         // The app was killed during a break.
@@ -411,10 +403,8 @@ void main() {
 
   testWidgets('distractions: count one, park a thought in focus, review it on the plan and turn it into a task', (tester) async {
     // The desktop window size differs per machine (and on CI); this size keeps every control on screen.
-    tester.view.physicalSize = const Size(1000, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final app = await TestApp.start(tester);
+
+    final app = await TestApp.start(tester, size: const Size(1000, 1200));
     await TaskRepositoryImpl(app.database).createTask(title: 'Deep work', assignedDate: DateTime.now(), sortOrder: 'a0');
     await tester.settle();
 
@@ -489,4 +479,24 @@ void main() {
     await tester.settle();
     expect((await app.database.select(app.database.tasks).getSingle()).isCompleted, isTrue);
   }, skip: !isDesktop);
+
+  testWidgets('wide window: add, edit and tick a task in the side pane', (tester) async {
+    await TestApp.start(tester, size: const Size(1400, 900));
+
+    await tester.tapAndSettle(find.text('Add Task'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Write report');
+    await tester.settle();
+    await tester.tapAndSettle(find.byTooltip('Save Task'));
+    expect(find.text('Select a task to see and edit it here.'), findsOneWidget);
+
+    await tester.tapAndSettle(find.text('Write report'));
+    expect(find.text('Start focus'), findsOneWidget, reason: 'the list stays beside the form');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Send report');
+    await tester.settle();
+    await tester.tapAndSettle(find.byTooltip('Save Task'));
+
+    await tester.tapAndSettle(find.byType(Checkbox));
+    expect(find.text('Send report'), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+  });
 }

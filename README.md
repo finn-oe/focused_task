@@ -14,6 +14,9 @@ compared to reality – so you can get a little more dedicated every day.
 
 ### Available today
 
+- **Wide screens and accessibility** – from 1200 px the plan is two panes (list and task form); focus mode and
+  statistics stay centred at about 720 px. Text scaling up to 2.0, screen-reader labels, 48 dp targets and the
+  system's "reduce motion" are supported.
 - **Navigation** – bottom bar on phones, rail on tablets, sidebar on wide windows. Switch days with ‹ ›, the date
   picker, a swipe or `Alt+←/→`; the day is part of the URL (`/plan?date=2026-11-17`). `Ctrl/Cmd+N` adds a task.
 - **Plan mode** – tasks per day with description, sub-tasks (checklist) and an optional target duration.

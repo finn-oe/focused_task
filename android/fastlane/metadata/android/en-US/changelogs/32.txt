@@ -1,0 +1,4 @@
+• Wide screens: see and edit a task right beside your day's list.
+• Easier to use with large text, screen readers and reduced motion.
+• Bigger touch targets for ticking off tasks and their buttons.
+• Focus mode and statistics stay centred and readable on large screens.

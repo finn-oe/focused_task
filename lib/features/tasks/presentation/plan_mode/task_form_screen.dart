@@ -7,6 +7,7 @@ import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/keyboard.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/core/utils/duration_extensions.dart';
 import 'package:focused_task/features/recurrence/domain/repeat_pattern.dart';
@@ -24,15 +25,19 @@ import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_
 
 /// Adds a task, or edits [task] (also past ones).
 class TaskFormScreen extends ConsumerStatefulWidget {
-  const TaskFormScreen({super.key, this.task});
+  const TaskFormScreen({super.key, this.task, this.onClose});
 
   final TaskEntity? task;
 
+  /// Set when the form is a pane beside the plan instead of its own page: called instead of popping.
+  final VoidCallback? onClose;
+
   @override
-  ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
+  ConsumerState<TaskFormScreen> createState() => TaskFormScreenState();
 }
 
-class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
+/// Public so the plan's side pane can ask about unsaved changes.
+class TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late TaskDraft _initial;
   late TaskDraft _draft;
@@ -44,7 +49,12 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   bool get _isEditMode => widget.task != null;
 
-  bool get _hasChanges => _draft != _initial;
+  bool get hasChanges => !_leaving && _draft != _initial;
+
+  /// Bumped when the form reloads its task, so the fields with their own state start over.
+  int _revision = 0;
+
+  bool get _isPane => widget.onClose != null;
 
   @override
   void initState() {
@@ -64,6 +74,22 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     _titleController = TextEditingController(text: _initial.title);
     _descriptionController = TextEditingController(text: _initial.description);
     if (task != null && task.isRecurring) _loadRepeat(task);
+  }
+
+  /// In the side pane the task can change while the form is open (ticked, moved): a form without changes follows.
+  @override
+  void didUpdateWidget(TaskFormScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final task = widget.task;
+    final old = oldWidget.task;
+    if (task == null || old == null || _draft != _initial) return;
+    final next = TaskDraft.fromTask(task).copyWith(repeat: _initial.repeat);
+    if (next == _initial && task.timeSpent == old.timeSpent) return;
+    _initial = next;
+    _draft = next;
+    _titleController.text = next.title;
+    _descriptionController.text = next.description;
+    _revision++;
   }
 
   /// The repeat of an occurrence comes from its recurring task (#24).
@@ -93,7 +119,11 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   void _leave() {
     setState(() => _leaving = true);
-    Navigator.of(context).pop();
+    if (widget.onClose case final onClose?) {
+      onClose();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _editSchedule() async {
@@ -113,7 +143,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     var scope = RepeatScope.onlyThis;
     // An edited occurrence (#24): only this one, or this and the following ones? A changed repeat always applies to
     // the following ones.
-    if ((widget.task?.isRecurring ?? false) && _hasChanges) {
+    if ((widget.task?.isRecurring ?? false) && hasChanges) {
       if (_draft.repeat != _initial.repeat) {
         scope = RepeatScope.thisAndFuture;
       } else {
@@ -154,9 +184,15 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     if (mounted) _leave();
   }
 
-  Future<void> _confirmDiscard() async {
+  /// `true` without unsaved changes, or once the user agreed to lose them.
+  Future<bool> confirmDiscardChanges() async {
+    if (!hasChanges) return true;
     final discard = await showDialog<bool>(context: context, builder: (context) => const _DiscardChangesDialog());
-    if (discard == true && mounted) _leave();
+    return discard == true;
+  }
+
+  Future<void> _confirmDiscard() async {
+    if (await confirmDiscardChanges() && mounted) _leave();
   }
 
   @override
@@ -165,12 +201,14 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final task = widget.task;
 
     return PopScope(
-      canPop: _leaving || !_hasChanges,
+      canPop: _leaving || !hasChanges,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmDiscard();
       },
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: !_isPane,
+          leading: _isPane ? IconButton(key: const Key('taskPaneClose'), tooltip: l10n.commonClose, icon: const Icon(Icons.close), onPressed: _confirmDiscard) : null,
           title: Text(_isEditMode ? l10n.taskFormEditTitle : l10n.taskFormAddTitle),
           actions: [
             if (_isEditMode) ...[
@@ -188,6 +226,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         body: Form(
           key: _formKey,
           child: ListView(
+            key: ValueKey(_revision),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(16),
             children: [
@@ -436,13 +475,17 @@ class _TrackedTimeTileState extends ConsumerState<_TrackedTimeTile> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final add = TextButton.icon(onPressed: _addTime, icon: const Icon(Icons.more_time), label: Text(l10n.taskFormAddTime));
+    // With large text the button doesn't fit beside the time.
+    final stacked = textScaleOf(context) > 1.3;
+    final tracked = Text(_tracked.toFormattedString());
     return Card(
       elevation: 0,
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: ListTile(
         title: Text(l10n.taskFormTrackedTime),
-        subtitle: Text(_tracked.toFormattedString()),
-        trailing: TextButton.icon(onPressed: _addTime, icon: const Icon(Icons.more_time), label: Text(l10n.taskFormAddTime)),
+        subtitle: stacked ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [tracked, add]) : tracked,
+        trailing: stacked ? null : add,
       ),
     );
   }

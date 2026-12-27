@@ -154,12 +154,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get planAddTask => 'Aufgabe hinzufügen';
 
   @override
-  String get taskMarkComplete => 'Aufgabe als erledigt markieren';
-
-  @override
-  String get taskMarkIncomplete => 'Aufgabe als offen markieren';
-
-  @override
   String get taskNoDescription => 'Keine Beschreibung';
 
   @override
@@ -1558,4 +1552,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String trayTooltipBreak(String time) {
     return 'Pause – noch $time';
   }
+
+  @override
+  String taskMarkDone(String title) {
+    return '$title als erledigt markieren';
+  }
+
+  @override
+  String taskMarkNotDone(String title) {
+    return '$title als offen markieren';
+  }
+
+  @override
+  String get planPaneHint => 'Wähle eine Aufgabe, um sie hier anzusehen und zu bearbeiten.';
+
+  @override
+  String focusSemanticsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Noch $count Minuten', one: 'Noch 1 Minute');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Minuten überzogen', one: '1 Minute überzogen');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsTask(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Minuten an dieser Aufgabe', one: '1 Minute an dieser Aufgabe');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsSession(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Sitzung $count Minuten', one: 'Sitzung 1 Minute');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsBreakIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Nächste Pause in $count Minuten', one: 'Nächste Pause in 1 Minute');
+    return '$_temp0';
+  }
+
+  @override
+  String breakSemanticsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Noch $count Minuten Pause', one: 'Noch 1 Minute Pause');
+    return '$_temp0';
+  }
+
+  @override
+  String get commonClose => 'Schließen';
 }

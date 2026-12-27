@@ -40,8 +40,6 @@
   "planNoTasks": "Keine Aufgaben für diesen Tag.",
   "planLoadError": "Die Aufgaben konnten nicht geladen werden: {error}",
   "planAddTask": "Aufgabe hinzufügen",
-  "taskMarkComplete": "Aufgabe als erledigt markieren",
-  "taskMarkIncomplete": "Aufgabe als offen markieren",
   "taskNoDescription": "Keine Beschreibung",
   "taskTodoProgress": "{completed}/{total}",
   "taskMoveOrCopyTooltip": "Verschieben oder kopieren",
@@ -433,5 +431,15 @@
   "trayTooltipOver": "{title} – {time} drüber",
   "trayTooltipElapsed": "{title} – {time}",
   "trayTooltipPaused": "{title} – pausiert",
-  "trayTooltipBreak": "Pause – noch {time}"
+  "trayTooltipBreak": "Pause – noch {time}",
+  "taskMarkDone": "{title} als erledigt markieren",
+  "taskMarkNotDone": "{title} als offen markieren",
+  "planPaneHint": "Wähle eine Aufgabe, um sie hier anzusehen und zu bearbeiten.",
+  "focusSemanticsRemaining": "{count, plural, =1{Noch 1 Minute} other{Noch {count} Minuten}}",
+  "focusSemanticsOverdue": "{count, plural, =1{1 Minute überzogen} other{{count} Minuten überzogen}}",
+  "focusSemanticsTask": "{count, plural, =1{1 Minute an dieser Aufgabe} other{{count} Minuten an dieser Aufgabe}}",
+  "focusSemanticsSession": "{count, plural, =1{Sitzung 1 Minute} other{Sitzung {count} Minuten}}",
+  "focusSemanticsBreakIn": "{count, plural, =1{Nächste Pause in 1 Minute} other{Nächste Pause in {count} Minuten}}",
+  "breakSemanticsRemaining": "{count, plural, =1{Noch 1 Minute Pause} other{Noch {count} Minuten Pause}}",
+  "commonClose": "Schließen"
 }

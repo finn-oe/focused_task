@@ -21,7 +21,18 @@ class TestApp {
   final FakeTargetAlarm alarm;
 
   /// Boots the app; English unless [preferences] say otherwise. [seed] fills the database before the first frame.
-  static Future<TestApp> start(WidgetTester tester, {Map<String, Object> preferences = const {'settings.locale': 'en'}, Future<void> Function(AppDatabase database)? seed}) async {
+  ///
+  /// The window is [size] logical pixels, whatever the runner's window is: by default just below the two-pane width,
+  /// so the flows are the same everywhere.
+  static Future<TestApp> start(
+    WidgetTester tester, {
+    Size size = const Size(1199, 720),
+    Map<String, Object> preferences = const {'settings.locale': 'en'},
+    Future<void> Function(AppDatabase database)? seed,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues(preferences);
     final app = TestApp._(AppDatabase(NativeDatabase.memory()), await SharedPreferences.getInstance(), FakeTargetAlarm());
     addTearDown(() async {

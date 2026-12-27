@@ -34,6 +34,15 @@ void main() {
     expect(app.isRunning(1), isTrue);
   }, variant: _desktop);
 
+  testWidgets('the timer is read in whole minutes and fits with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _startMini(tester);
+
+    expect(find.bySemanticsLabel(RegExp(r'Remaining \d+ minutes')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: _desktop);
+
   testWidgets('dragging moves the window', (tester) async {
     final app = await _startMini(tester);
 

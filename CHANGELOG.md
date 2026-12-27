@@ -3,6 +3,20 @@
 All notable changes to Focused Task. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 Every merged pull request is released as its own version (see "Releases" in `CLAUDE.md`).
 
+## [1.21.0] - 2026-12-28
+
+### Added
+- **Two-pane plan** on windows from 1200 px: the task form opens beside the day list instead of on its own page, and asks before unsaved changes would be lost. (#31)
+
+### Changed
+- Focus mode and statistics stay at a readable width (about 720 px), centred on wide windows. (#31)
+- The "done" toggle of a task is a real checkbox with a 48 dp touch target; screen readers say "Mark <title> as done". The buttons of a task are full-size too, and get their own line when space is short. (#31)
+- Screen readers hear the focus and break timers in whole minutes instead of every second, and every icon button has a tooltip. (#31)
+- With "reduce motion" turned on in the system, pages change without animation. (#31)
+
+### Fixed
+- Large text (up to 2.0) no longer overflows or hides content on the plan, focus mode, the task form, statistics and settings. (#31)
+
 ## [1.20.0] - 2026-12-27
 
 ### Added

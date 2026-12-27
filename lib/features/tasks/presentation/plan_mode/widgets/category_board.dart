@@ -1,18 +1,20 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/category_palette.dart';
+import 'package:focused_task/core/ui/motion.dart';
 import 'package:focused_task/core/ui/progress_ring.dart';
 import 'package:focused_task/core/utils/duration_extensions.dart';
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/focus_request.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/plan_notifier.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/completed_section_header.dart';
+import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_done_checkbox.dart';
+import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_pane.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_schedule_chips.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_form/task_form_fields.dart';
 
@@ -97,7 +99,7 @@ class _GroupTarget extends ConsumerWidget {
         ];
         return AnimatedContainer(
           key: ValueKey('boardGroup-${categoryId ?? 'none'}'),
-          duration: const Duration(milliseconds: 150),
+          duration: motionDuration(context, const Duration(milliseconds: 150)),
           margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           decoration: BoxDecoration(color: candidates.isNotEmpty ? colorScheme.secondaryContainer : colorScheme.surfaceContainerLow, borderRadius: BorderRadius.circular(14)),
           child: Column(
@@ -168,7 +170,7 @@ class _GroupHeader extends StatelessWidget {
             IconButton(
               tooltip: l10n.planFocusOnCategory(category.name),
               icon: Icon(Icons.play_circle_outline, color: theme.colorScheme.primary),
-              onPressed: () => context.go(AppRoutes.focusFor(FocusRequest(day, categoryId: category.id))),
+              onPressed: () => leavePlanFor(context, AppRoutes.focusFor(FocusRequest(day, categoryId: category.id))),
             )
           else
             const SizedBox(height: kMinInteractiveDimension, width: 8),
@@ -259,7 +261,6 @@ class _BoardTaskCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    final notifier = ref.read(planModeNotifierProvider.notifier);
     final isCompleted = task.isCompleted;
 
     final title = Row(
@@ -279,19 +280,18 @@ class _BoardTaskCard extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       child: ListTile(
         contentPadding: const EdgeInsets.only(left: 4, right: 4),
-        leading: Checkbox(value: isCompleted, semanticLabel: isCompleted ? l10n.taskMarkIncomplete : l10n.taskMarkComplete, onChanged: (_) => notifier.toggleTaskCompletion(task)),
+        leading: TaskDoneCheckbox(task: task),
         title: title,
         subtitle: task.schedule.isEmpty ? null : TaskScheduleChips(task: task),
-        onTap: () => context.push(AppRoutes.taskForm, extra: task),
+        onTap: () => openTaskForm(context, task),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isCompleted)
               IconButton(
                 tooltip: l10n.taskFocusTooltip,
-                visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.play_circle_outline, color: colorScheme.primary),
-                onPressed: () => context.go(AppRoutes.focusFor(FocusRequest(task.assignedDate, startTaskId: task.id))),
+                onPressed: () => leavePlanFor(context, AppRoutes.focusFor(FocusRequest(task.assignedDate, startTaskId: task.id))),
               ),
             Draggable<TaskEntity>(
               data: task,
