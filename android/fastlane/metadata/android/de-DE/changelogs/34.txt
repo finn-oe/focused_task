@@ -1,0 +1,3 @@
+• Exportiere deine Daten als Sicherung und stelle sie wieder her: ergänzend oder als Ersatz.
+• Aufgaben und Fokuszeiten als CSV für Tabellenprogramme exportieren.
+• Deine Einstellungen sind Teil der Sicherung.

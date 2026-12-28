@@ -1601,4 +1601,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonClose => 'Close';
+
+  @override
+  String get settingsBackup => 'Data';
+
+  @override
+  String get settingsBackupInfo => 'Your data stays on this device. Export it to keep a backup or to move it to another device.';
+
+  @override
+  String get settingsExport => 'Export backup';
+
+  @override
+  String get settingsExportHint => 'Everything, including settings, in one JSON file';
+
+  @override
+  String get settingsExportCsv => 'Export as CSV';
+
+  @override
+  String get settingsExportCsvHint => 'Tasks and focus sessions for spreadsheets';
+
+  @override
+  String get settingsImport => 'Import backup';
+
+  @override
+  String get settingsImportHint => 'Add to your data or replace it';
+
+  @override
+  String get settingsExportDone => 'Export finished';
+
+  @override
+  String get settingsExportFailed => 'The export failed. Nothing was changed.';
+
+  @override
+  String settingsImportDate(String date) {
+    return 'Exported: $date';
+  }
+
+  @override
+  String settingsImportContent(int tasks, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks tasks', one: '1 task');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions sessions', one: '1 session');
+    return 'Contains $_temp0 and $_temp1.';
+  }
+
+  @override
+  String get settingsImportModes => 'Merge adds what is missing and keeps your data and settings. Replace all deletes your data first and restores the backup with its settings.';
+
+  @override
+  String get settingsImportMerge => 'Merge';
+
+  @override
+  String get settingsImportReplace => 'Replace all';
+
+  @override
+  String get settingsReplaceConfirmTitle => 'Replace all data?';
+
+  @override
+  String settingsReplaceConfirmMessage(int tasks, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks tasks', one: '1 task');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions sessions', one: '1 session');
+    return '$_temp0 and $_temp1 on this device will be deleted, including their tracked time. This can\'t be undone.';
+  }
+
+  @override
+  String settingsImportReplaced(int tasks, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks tasks', one: '1 task');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions sessions', one: '1 session');
+    return 'Restored $_temp0 and $_temp1.';
+  }
+
+  @override
+  String settingsImportMerged(int tasks, int sessions, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks tasks', one: '1 task');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions sessions', one: '1 session');
+    String _temp2 = intl.Intl.pluralLogic(skipped, locale: localeName, other: '$skipped tasks were', one: '1 task was');
+    return 'Added $_temp0 and $_temp1; $_temp2 already there.';
+  }
+
+  @override
+  String get settingsImportFailedTitle => 'Import not possible';
+
+  @override
+  String get settingsImportInvalid => 'This file is not a Focused Task backup, or it is damaged. Your data was not changed.';
+
+  @override
+  String get settingsImportNewerVersion => 'This backup was made with a newer version of the app. Update the app and try again. Your data was not changed.';
+
+  @override
+  String get settingsImportFailed => 'The import failed. Your data was not changed.';
+
+  @override
+  String get settingsAutoBackup => 'Weekly automatic backup';
+
+  @override
+  String get settingsAutoBackupHint => 'Saves a backup into a folder of your choice while the app runs';
+
+  @override
+  String settingsAutoBackupFolder(String folder) {
+    return 'Folder: $folder';
+  }
+
+  @override
+  String settingsAutoBackupLast(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get settingsAutoBackupFailed => 'The last backup failed. Check the folder.';
+
+  @override
+  String get settingsAutoBackupChangeFolder => 'Change folder';
+
+  @override
+  String get settingsCsvDate => 'Date';
+
+  @override
+  String get settingsCsvTitle => 'Title';
+
+  @override
+  String get settingsCsvDescription => 'Description';
+
+  @override
+  String get settingsCsvCompleted => 'Completed';
+
+  @override
+  String get settingsCsvPriority => 'Priority';
+
+  @override
+  String get settingsCsvCategory => 'Category';
+
+  @override
+  String get settingsCsvTargetMinutes => 'Target minutes';
+
+  @override
+  String get settingsCsvTrackedMinutes => 'Tracked minutes';
+
+  @override
+  String get settingsCsvStartTime => 'Start time';
+
+  @override
+  String get settingsCsvDueDate => 'Due date';
+
+  @override
+  String get settingsCsvDueTime => 'Due time';
+
+  @override
+  String get settingsCsvSubtasksDone => 'Sub-tasks done';
+
+  @override
+  String get settingsCsvSubtasks => 'Sub-tasks';
+
+  @override
+  String get settingsCsvDay => 'Day';
+
+  @override
+  String get settingsCsvStart => 'Start';
+
+  @override
+  String get settingsCsvEnd => 'End';
+
+  @override
+  String get settingsCsvDurationMinutes => 'Duration (minutes)';
+
+  @override
+  String get settingsCsvTask => 'Task';
+
+  @override
+  String get settingsCsvType => 'Type';
+
+  @override
+  String get settingsCsvInterruptions => 'Interruptions';
+
+  @override
+  String get settingsCsvYes => 'yes';
+
+  @override
+  String get settingsCsvNo => 'no';
+
+  @override
+  String get settingsCsvFocus => 'Focus';
+
+  @override
+  String get settingsCsvBreak => 'Break';
+
+  @override
+  String get commonOk => 'OK';
 }

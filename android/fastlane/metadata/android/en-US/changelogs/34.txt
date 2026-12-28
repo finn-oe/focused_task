@@ -1,0 +1,3 @@
+• Export your data as a backup file and restore it: add to what you have, or replace it.
+• Export tasks and focus time as CSV for spreadsheets.
+• Your settings are part of the backup.

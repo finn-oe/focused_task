@@ -3,6 +3,13 @@
 All notable changes to Focused Task. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 Every merged pull request is released as its own version (see "Releases" in `CLAUDE.md`).
 
+## [1.23.0] - 2026-12-28
+
+### Added
+- **Export and import** (Settings → Data): save everything, including settings, as a backup file, and restore it by adding to your data or replacing it. Backups of newer app versions are refused. (#33)
+- **CSV export** of tasks and focus sessions for spreadsheets; sessions over midnight are split by day. (#33)
+- **Weekly automatic backup** into a folder of your choice (Windows, Linux). (#33)
+
 ## [1.21.0] - 2026-12-28
 
 ### Added

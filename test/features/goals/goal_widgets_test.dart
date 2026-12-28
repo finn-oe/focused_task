@@ -177,7 +177,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(await fakePreferences()),
       ],
     );
-    tester.view.physicalSize = const Size(360, 3000);
+    tester.view.physicalSize = const Size(360, 3600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

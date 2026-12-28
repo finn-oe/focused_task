@@ -17,6 +17,7 @@ import 'package:focused_task/features/tasks/data/repositories/task_repository_im
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/schedule_labels.dart';
 
+import '../test/helpers/fake_file_exchange.dart';
 import 'test_app.dart';
 
 void main() {
@@ -55,6 +56,34 @@ void main() {
     expect(find.text('Outline'), findsOneWidget);
     expect(find.text('Draft'), findsOneWidget);
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '25 min')).selected, isTrue);
+  });
+
+  testWidgets('export a backup, then restore it with replace', (tester) async {
+    final files = FakeFileExchange();
+    final app = await TestApp.start(
+      tester,
+      files: files,
+      seed: (database) async {
+        final id = await TaskRepositoryImpl(database).createTask(title: 'Keep me', assignedDate: DateTime.now(), sortOrder: 'a0');
+        await FocusSessionRepositoryImpl(database).addManualTime(taskId: id, day: DateTime.now(), duration: const Duration(minutes: 20));
+      },
+    );
+    final settings = find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first;
+
+    await tester.tapAndSettle(find.text('Settings'));
+    await tester.scrollUntilVisible(find.byKey(const Key('settingsImport')), 200, scrollable: settings);
+    await tester.tapAndSettle(find.byKey(const Key('settingsExport')));
+    files.pickedText = files.saved.single.content;
+
+    final tasks = TaskRepositoryImpl(app.database);
+    await tasks.createTask(title: 'Added later', assignedDate: DateTime.now(), sortOrder: 'a1');
+    await tester.tapAndSettle(find.byKey(const Key('settingsImport')));
+    await tester.tapAndSettle(find.text('Replace all'));
+    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Replace all'));
+
+    final restored = await tasks.getTasksForDay(DateTime.now());
+    expect(restored.map((task) => task.title), ['Keep me']);
+    expect(restored.single.timeSpent, const Duration(minutes: 20).inMilliseconds);
   });
 
   testWidgets('schedule: add a task with a start time and a custom reminder, reopen it after a restart', (tester) async {
@@ -268,6 +297,9 @@ void main() {
       200,
       scrollable: find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first,
     );
+    // The dropdown is above that; lay out the scroll to it before tapping.
+    await tester.ensureVisible(find.byKey(const Key('settingsDailyGoal')));
+    await tester.settle();
     await tester.tapAndSettle(find.byKey(const Key('settingsDailyGoal')));
     await tester.tapAndSettle(find.text('30 min').last);
     expect(app.preferences.getInt('settings.daily_goal_minutes'), 30);

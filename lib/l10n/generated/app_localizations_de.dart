@@ -1604,4 +1604,191 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commonClose => 'Schließen';
+
+  @override
+  String get settingsBackup => 'Daten';
+
+  @override
+  String get settingsBackupInfo => 'Deine Daten bleiben auf diesem Gerät. Exportiere sie als Sicherung oder um sie auf ein anderes Gerät zu übertragen.';
+
+  @override
+  String get settingsExport => 'Sicherung exportieren';
+
+  @override
+  String get settingsExportHint => 'Alles samt Einstellungen in einer JSON-Datei';
+
+  @override
+  String get settingsExportCsv => 'Als CSV exportieren';
+
+  @override
+  String get settingsExportCsvHint => 'Aufgaben und Fokuszeiten für Tabellenprogramme';
+
+  @override
+  String get settingsImport => 'Sicherung importieren';
+
+  @override
+  String get settingsImportHint => 'Zu deinen Daten hinzufügen oder sie ersetzen';
+
+  @override
+  String get settingsExportDone => 'Export abgeschlossen';
+
+  @override
+  String get settingsExportFailed => 'Der Export ist fehlgeschlagen. Nichts wurde geändert.';
+
+  @override
+  String settingsImportDate(String date) {
+    return 'Exportiert: $date';
+  }
+
+  @override
+  String settingsImportContent(int tasks, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks Aufgaben', one: '1 Aufgabe');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions Sitzungen', one: '1 Sitzung');
+    return 'Enthält $_temp0 und $_temp1.';
+  }
+
+  @override
+  String get settingsImportModes =>
+      'Zusammenführen ergänzt, was fehlt, und behält deine Daten und Einstellungen. Alles ersetzen löscht zuerst deine Daten und stellt die Sicherung samt Einstellungen wieder her.';
+
+  @override
+  String get settingsImportMerge => 'Zusammenführen';
+
+  @override
+  String get settingsImportReplace => 'Alles ersetzen';
+
+  @override
+  String get settingsReplaceConfirmTitle => 'Alle Daten ersetzen?';
+
+  @override
+  String settingsReplaceConfirmMessage(int tasks, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks Aufgaben', one: '1 Aufgabe');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions Sitzungen', one: '1 Sitzung');
+    return '$_temp0 und $_temp1 auf diesem Gerät werden samt erfasster Zeit gelöscht. Das kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String settingsImportReplaced(int tasks, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks Aufgaben', one: '1 Aufgabe');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions Sitzungen', one: '1 Sitzung');
+    return '$_temp0 und $_temp1 wiederhergestellt.';
+  }
+
+  @override
+  String settingsImportMerged(int tasks, int sessions, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(tasks, locale: localeName, other: '$tasks Aufgaben', one: '1 Aufgabe');
+    String _temp1 = intl.Intl.pluralLogic(sessions, locale: localeName, other: '$sessions Sitzungen', one: '1 Sitzung');
+    String _temp2 = intl.Intl.pluralLogic(skipped, locale: localeName, other: '$skipped Aufgaben waren', one: '1 Aufgabe war');
+    return '$_temp0 und $_temp1 hinzugefügt; $_temp2 schon vorhanden.';
+  }
+
+  @override
+  String get settingsImportFailedTitle => 'Import nicht möglich';
+
+  @override
+  String get settingsImportInvalid => 'Diese Datei ist keine Focused-Task-Sicherung oder ist beschädigt. Deine Daten wurden nicht geändert.';
+
+  @override
+  String get settingsImportNewerVersion =>
+      'Diese Sicherung stammt aus einer neueren Version der App. Aktualisiere die App und versuche es erneut. Deine Daten wurden nicht geändert.';
+
+  @override
+  String get settingsImportFailed => 'Der Import ist fehlgeschlagen. Deine Daten wurden nicht geändert.';
+
+  @override
+  String get settingsAutoBackup => 'Wöchentliche automatische Sicherung';
+
+  @override
+  String get settingsAutoBackupHint => 'Speichert bei laufender App eine Sicherung in einen Ordner deiner Wahl';
+
+  @override
+  String settingsAutoBackupFolder(String folder) {
+    return 'Ordner: $folder';
+  }
+
+  @override
+  String settingsAutoBackupLast(String date) {
+    return 'Letzte Sicherung: $date';
+  }
+
+  @override
+  String get settingsAutoBackupFailed => 'Die letzte Sicherung ist fehlgeschlagen. Prüfe den Ordner.';
+
+  @override
+  String get settingsAutoBackupChangeFolder => 'Ordner ändern';
+
+  @override
+  String get settingsCsvDate => 'Datum';
+
+  @override
+  String get settingsCsvTitle => 'Titel';
+
+  @override
+  String get settingsCsvDescription => 'Beschreibung';
+
+  @override
+  String get settingsCsvCompleted => 'Erledigt';
+
+  @override
+  String get settingsCsvPriority => 'Priorität';
+
+  @override
+  String get settingsCsvCategory => 'Kategorie';
+
+  @override
+  String get settingsCsvTargetMinutes => 'Geplante Minuten';
+
+  @override
+  String get settingsCsvTrackedMinutes => 'Erfasste Minuten';
+
+  @override
+  String get settingsCsvStartTime => 'Startzeit';
+
+  @override
+  String get settingsCsvDueDate => 'Fälligkeitsdatum';
+
+  @override
+  String get settingsCsvDueTime => 'Fälligkeitszeit';
+
+  @override
+  String get settingsCsvSubtasksDone => 'Erledigte Teilaufgaben';
+
+  @override
+  String get settingsCsvSubtasks => 'Teilaufgaben';
+
+  @override
+  String get settingsCsvDay => 'Tag';
+
+  @override
+  String get settingsCsvStart => 'Beginn';
+
+  @override
+  String get settingsCsvEnd => 'Ende';
+
+  @override
+  String get settingsCsvDurationMinutes => 'Dauer (Minuten)';
+
+  @override
+  String get settingsCsvTask => 'Aufgabe';
+
+  @override
+  String get settingsCsvType => 'Art';
+
+  @override
+  String get settingsCsvInterruptions => 'Unterbrechungen';
+
+  @override
+  String get settingsCsvYes => 'ja';
+
+  @override
+  String get settingsCsvNo => 'nein';
+
+  @override
+  String get settingsCsvFocus => 'Fokus';
+
+  @override
+  String get settingsCsvBreak => 'Pause';
+
+  @override
+  String get commonOk => 'OK';
 }

@@ -44,6 +44,8 @@ class FocusedTaskApp extends ConsumerWidget {
     ref.listen(remindersNotifierProvider, (_, _) {});
     // Tray icon on desktop; does nothing elsewhere.
     ref.listen(desktopTrayProvider, (_, _) {});
+    // The weekly backup, if one is set up.
+    ref.listen(autoBackupProvider, (_, _) {});
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(settingsNotifierProvider.select((settings) => settings.themeMode));
     final locale = ref.watch(settingsNotifierProvider.select((settings) => settings.locale));
