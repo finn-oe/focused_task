@@ -154,12 +154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planAddTask => 'Add Task';
 
   @override
-  String get taskMarkComplete => 'Mark task as complete';
-
-  @override
-  String get taskMarkIncomplete => 'Mark task as incomplete';
-
-  @override
   String get taskNoDescription => 'No description';
 
   @override
@@ -1555,4 +1549,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String trayTooltipBreak(String time) {
     return 'Break – $time left';
   }
+
+  @override
+  String taskMarkDone(String title) {
+    return 'Mark $title as done';
+  }
+
+  @override
+  String taskMarkNotDone(String title) {
+    return 'Mark $title as not done';
+  }
+
+  @override
+  String get planPaneHint => 'Select a task to see and edit it here.';
+
+  @override
+  String focusSemanticsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remaining $count minutes', one: 'Remaining 1 minute');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Overdue by $count minutes', one: 'Overdue by 1 minute');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsTask(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes on this task', one: '1 minute on this task');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsSession(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Session $count minutes', one: 'Session 1 minute');
+    return '$_temp0';
+  }
+
+  @override
+  String focusSemanticsBreakIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Next break in $count minutes', one: 'Next break in 1 minute');
+    return '$_temp0';
+  }
+
+  @override
+  String breakSemanticsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes of break left', one: '1 minute of break left');
+    return '$_temp0';
+  }
+
+  @override
+  String get commonClose => 'Close';
 }

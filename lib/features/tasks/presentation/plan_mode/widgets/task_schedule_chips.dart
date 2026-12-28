@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/schedule_labels.dart';
 
@@ -90,7 +91,7 @@ class _Chip extends StatelessWidget {
             children: [
               Icon(icon, size: 12, color: foreground),
               const SizedBox(width: 3),
-              Text(label, style: style),
+              Flexible(child: Text(label, style: style)),
             ],
           ),
         ),
@@ -109,18 +110,22 @@ class OverdueBanner extends ConsumerWidget {
     if (overdue.isEmpty) return const SizedBox.shrink();
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    // With large text the button goes below the sentence; beside it, the sentence would get a word per line.
+    final stacked = textScaleOf(context) > 1.3;
+    final show = TextButton(
+      onPressed: () => showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true, builder: (context) => const _OverdueSheet()),
+      child: Text(l10n.planOverdueShow),
+    );
     return Card(
       key: const Key('overdueBanner'),
       elevation: 0,
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       color: colorScheme.errorContainer,
       child: ListTile(
-        leading: Icon(Icons.warning_amber_rounded, color: colorScheme.onErrorContainer),
+        leading: stacked ? null : Icon(Icons.warning_amber_rounded, color: colorScheme.onErrorContainer),
         title: Text(l10n.planOverdueBanner(overdue.length), style: TextStyle(color: colorScheme.onErrorContainer)),
-        trailing: TextButton(
-          onPressed: () => showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true, builder: (context) => const _OverdueSheet()),
-          child: Text(l10n.planOverdueShow),
-        ),
+        subtitle: stacked ? Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: show) : null,
+        trailing: stacked ? null : show,
       ),
     );
   }

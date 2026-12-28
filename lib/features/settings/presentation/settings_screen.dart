@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/features/breaks/domain/interval_settings.dart';
 import 'package:focused_task/features/goals/domain/focus_goal.dart';
 import 'package:focused_task/features/settings/presentation/settings_state.dart';
@@ -260,6 +261,35 @@ class _IntervalsSection extends ConsumerWidget {
   }
 }
 
+/// A setting with its drop-down beside it, or below it when large text leaves no room.
+class _DropdownTile extends StatelessWidget {
+  const _DropdownTile({required this.title, required this.dropdown, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final Widget dropdown;
+
+  @override
+  Widget build(BuildContext context) {
+    final stacked = textScaleOf(context) > 1.3;
+    final hint = subtitle == null ? null : Text(subtitle!);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ?hint,
+                FittedBox(fit: BoxFit.scaleDown, child: dropdown),
+              ],
+            )
+          : hint,
+      trailing: stacked ? null : dropdown,
+    );
+  }
+}
+
 /// One length of the work/break cycle, picked from [options].
 class _IntervalOption extends StatelessWidget {
   const _IntervalOption({required this.title, required this.value, required this.options, required this.label, required this.onChanged});
@@ -272,10 +302,9 @@ class _IntervalOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      trailing: DropdownButton<int>(
+    return _DropdownTile(
+      title: title,
+      dropdown: DropdownButton<int>(
         value: value,
         onChanged: (selected) {
           if (selected != null) onChanged(selected);
@@ -309,11 +338,10 @@ class _GoalsSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.settingsGoals, style: textTheme.titleLarge),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.settingsDailyGoal),
-          subtitle: Text(l10n.settingsDailyGoalHint),
-          trailing: DropdownButton<int>(
+        _DropdownTile(
+          title: l10n.settingsDailyGoal,
+          subtitle: l10n.settingsDailyGoalHint,
+          dropdown: DropdownButton<int>(
             key: const Key('settingsDailyGoal'),
             value: goal.daily?.inMinutes ?? 0,
             onChanged: (minutes) => notifier.setDailyGoal(minutes == null || minutes == 0 ? null : Duration(minutes: minutes)),

@@ -332,18 +332,6 @@ abstract class AppLocalizations {
   /// **'Add Task'**
   String get planAddTask;
 
-  /// No description provided for @taskMarkComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark task as complete'**
-  String get taskMarkComplete;
-
-  /// No description provided for @taskMarkIncomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark task as incomplete'**
-  String get taskMarkIncomplete;
-
   /// No description provided for @taskNoDescription.
   ///
   /// In en, this message translates to:
@@ -2695,6 +2683,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Break – {time} left'**
   String trayTooltipBreak(String time);
+
+  /// No description provided for @taskMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title} as done'**
+  String taskMarkDone(String title);
+
+  /// No description provided for @taskMarkNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title} as not done'**
+  String taskMarkNotDone(String title);
+
+  /// No description provided for @planPaneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a task to see and edit it here.'**
+  String get planPaneHint;
+
+  /// No description provided for @focusSemanticsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remaining 1 minute} other{Remaining {count} minutes}}'**
+  String focusSemanticsRemaining(int count);
+
+  /// No description provided for @focusSemanticsOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Overdue by 1 minute} other{Overdue by {count} minutes}}'**
+  String focusSemanticsOverdue(int count);
+
+  /// No description provided for @focusSemanticsTask.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute on this task} other{{count} minutes on this task}}'**
+  String focusSemanticsTask(int count);
+
+  /// No description provided for @focusSemanticsSession.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Session 1 minute} other{Session {count} minutes}}'**
+  String focusSemanticsSession(int count);
+
+  /// No description provided for @focusSemanticsBreakIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Next break in 1 minute} other{Next break in {count} minutes}}'**
+  String focusSemanticsBreakIn(int count);
+
+  /// No description provided for @breakSemanticsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute of break left} other{{count} minutes of break left}}'**
+  String breakSemanticsRemaining(int count);
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,15 +1,17 @@
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/category_palette.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/focus_request.dart';
+import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_done_checkbox.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_form/task_form_fields.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_move_feedback.dart';
+import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_pane.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/task_schedule_chips.dart';
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/core/utils/duration_extensions.dart';
@@ -116,7 +118,6 @@ class TaskListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final notifier = ref.read(planModeNotifierProvider.notifier);
     final isCompleted = task.isCompleted;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -129,130 +130,138 @@ class TaskListItem extends ConsumerWidget {
     final isPast = task.assignedDate.dateOnly.isBefore(today);
     final category = ref.watch(categoriesNotifierProvider.select((categories) => categories.byId(task.categoryId)));
 
+    final status = [
+      if (shouldShowProgress)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(color: colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(12)),
+          child: Text(
+            l10n.taskTodoProgress(completedTodos, totalTodos),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colorScheme.onSecondaryContainer),
+          ),
+        ),
+      if (isCompleted && task.timeSpent > 0)
+        Padding(
+          padding: const EdgeInsets.only(right: 8.0),
+          child: Text(
+            Duration(milliseconds: task.timeSpent).toFormattedString(),
+            style: TextStyle(color: colorScheme.primary, fontWeight: FontWeight.w500),
+          ),
+        ),
+    ];
+
+    final actions = [
+      // Past tasks can be edited too; open ones can be moved (to today first), any can be copied.
+      if (isPast)
+        PopupMenuButton<_TaskMenuAction>(
+          tooltip: l10n.taskMoveOrCopyTooltip,
+          icon: Icon(Icons.event_repeat_outlined, color: isCompleted ? colorScheme.onSurfaceVariant : null),
+          onSelected: (action) => _onMenuAction(context, ref, action, today),
+          itemBuilder: (context) => [
+            if (!isCompleted) ...[
+              PopupMenuItem(
+                value: _TaskMenuAction.moveToToday,
+                child: ListTile(leading: const Icon(Icons.today_outlined), title: Text(l10n.taskMoveToToday), contentPadding: EdgeInsets.zero),
+              ),
+              PopupMenuItem(
+                value: _TaskMenuAction.moveTo,
+                child: ListTile(leading: const Icon(Icons.event_outlined), title: Text(l10n.taskMoveTo), contentPadding: EdgeInsets.zero),
+              ),
+            ],
+            PopupMenuItem(
+              value: _TaskMenuAction.copyTo,
+              child: ListTile(leading: const Icon(Icons.copy_outlined), title: Text(l10n.taskCopyTo), contentPadding: EdgeInsets.zero),
+            ),
+          ],
+        ),
+      IconButton(
+        tooltip: l10n.taskEditTooltip,
+        icon: const Icon(Icons.edit_outlined),
+        color: isCompleted ? colorScheme.onSurfaceVariant : null,
+        onPressed: () => openTaskForm(context, task),
+      ),
+      if (!isCompleted)
+        IconButton(
+          tooltip: l10n.taskFocusTooltip,
+          icon: Icon(Icons.play_circle_outline, color: colorScheme.primary),
+          onPressed: () => leavePlanFor(context, AppRoutes.focusFor(FocusRequest(task.assignedDate, startTaskId: task.id))),
+        ),
+    ];
+
+    final handle = index == null
+        ? null
+        : ReorderableDragStartListener(
+            index: index!,
+            child: Icon(Icons.drag_handle, color: isCompleted ? colorScheme.onSurfaceVariant : null),
+          );
+
     return Card(
       key: ValueKey(task.id),
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        leading: Semantics(
-          label: isCompleted ? l10n.taskMarkIncomplete : l10n.taskMarkComplete,
-          button: true,
-          child: GestureDetector(
-            onTap: () => notifier.toggleTaskCompletion(task),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: isCompleted ? colorScheme.primary : colorScheme.outline),
-                color: isCompleted ? colorScheme.primary : Colors.transparent,
-              ),
-              child: isCompleted ? Icon(Icons.check, size: 18, color: colorScheme.onPrimary) : Icon(Icons.circle_outlined, size: 18, color: colorScheme.outline),
-            ),
-          ),
-        ),
-        onTap: () => context.push(AppRoutes.taskForm, extra: task),
-        title: Row(
-          children: [
-            if (category != null) ...[
-              Semantics(
-                label: l10n.categoryLabel(category.name),
-                child: CategoryDot(key: ValueKey('taskCategoryDot-${task.id}'), colorIndex: category.colorIndex),
-              ),
-              const SizedBox(width: 6),
-            ],
-            if (task.priority != TaskPriority.low) ...[PriorityFlag(priority: task.priority, size: 16), const SizedBox(width: 4)],
-            if (task.isRecurring) ...[
-              Tooltip(
-                message: l10n.taskRecurringLabel,
-                child: Icon(Icons.repeat, key: ValueKey('taskRecurring-${task.id}'), size: 16, color: colorScheme.onSurfaceVariant, semanticLabel: l10n.taskRecurringLabel),
-              ),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                task.title,
-                style: isCompleted ? TextStyle(decoration: TextDecoration.lineThrough, color: colorScheme.onSurfaceVariant) : null,
-              ),
-            ),
-          ],
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(task.description ?? l10n.taskNoDescription, style: isCompleted ? TextStyle(color: colorScheme.onSurfaceVariant) : null),
-            TaskScheduleChips(task: task),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (shouldShowProgress)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(12)),
-                child: Text(
-                  l10n.taskTodoProgress(completedTodos, totalTodos),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colorScheme.onSecondaryContainer),
-                ),
-              ),
-            if (isCompleted && task.timeSpent > 0)
-              Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: Text(
-                  Duration(milliseconds: task.timeSpent).toFormattedString(),
-                  style: TextStyle(color: colorScheme.primary, fontWeight: FontWeight.w500),
-                ),
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // On narrow screens or with large text the buttons get their own line, so the title stays readable.
+          final buttonsWidth = actions.length * kMinInteractiveDimension + (handle == null ? 0 : 24);
+          final stacked = constraints.maxWidth - buttonsWidth - _chromeWidth < _minTitleWidth * textScaleOf(context);
 
-            // Past tasks can be edited too; open ones can be moved (to today first), any can be copied.
-            if (isPast)
-              PopupMenuButton<_TaskMenuAction>(
-                tooltip: l10n.taskMoveOrCopyTooltip,
-                icon: Icon(Icons.event_repeat_outlined, color: isCompleted ? colorScheme.onSurfaceVariant : null),
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                onSelected: (action) => _onMenuAction(context, ref, action, today),
-                itemBuilder: (context) => [
-                  if (!isCompleted) ...[
-                    PopupMenuItem(
-                      value: _TaskMenuAction.moveToToday,
-                      child: ListTile(leading: const Icon(Icons.today_outlined), title: Text(l10n.taskMoveToToday), contentPadding: EdgeInsets.zero),
-                    ),
-                    PopupMenuItem(
-                      value: _TaskMenuAction.moveTo,
-                      child: ListTile(leading: const Icon(Icons.event_outlined), title: Text(l10n.taskMoveTo), contentPadding: EdgeInsets.zero),
-                    ),
-                  ],
-                  PopupMenuItem(
-                    value: _TaskMenuAction.copyTo,
-                    child: ListTile(leading: const Icon(Icons.copy_outlined), title: Text(l10n.taskCopyTo), contentPadding: EdgeInsets.zero),
+          final tile = ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            leading: TaskDoneCheckbox(task: task),
+            onTap: () => openTaskForm(context, task),
+            title: Row(
+              children: [
+                if (category != null) ...[
+                  Semantics(
+                    label: l10n.categoryLabel(category.name),
+                    child: CategoryDot(key: ValueKey('taskCategoryDot-${task.id}'), colorIndex: category.colorIndex),
                   ),
+                  const SizedBox(width: 6),
                 ],
-              ),
-            IconButton(
-              tooltip: l10n.taskEditTooltip,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.edit_outlined),
-              color: isCompleted ? colorScheme.onSurfaceVariant : null,
-              onPressed: () => context.push(AppRoutes.taskForm, extra: task),
+                if (task.priority != TaskPriority.low) ...[PriorityFlag(priority: task.priority, size: 16), const SizedBox(width: 4)],
+                if (task.isRecurring) ...[
+                  Tooltip(
+                    message: l10n.taskRecurringLabel,
+                    child: Icon(Icons.repeat, key: ValueKey('taskRecurring-${task.id}'), size: 16, color: colorScheme.onSurfaceVariant, semanticLabel: l10n.taskRecurringLabel),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    task.title,
+                    style: isCompleted ? TextStyle(decoration: TextDecoration.lineThrough, color: colorScheme.onSurfaceVariant) : null,
+                  ),
+                ),
+              ],
             ),
-            if (!isCompleted)
-              IconButton(
-                tooltip: l10n.taskFocusTooltip,
-                visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.play_circle_outline, color: colorScheme.primary),
-                onPressed: () => context.go(AppRoutes.focusFor(FocusRequest(task.assignedDate, startTaskId: task.id))),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(task.description ?? l10n.taskNoDescription, style: isCompleted ? TextStyle(color: colorScheme.onSurfaceVariant) : null),
+                TaskScheduleChips(task: task),
+              ],
+            ),
+            trailing: stacked ? handle : Row(mainAxisSize: MainAxisSize.min, children: [...status, ...actions, ?handle]),
+          );
+          if (!stacked) return tile;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              tile,
+              Padding(
+                padding: const EdgeInsets.only(left: 12, right: 8),
+                child: Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [...status, ...actions]),
               ),
-
-            if (index case final index?)
-              ReorderableDragStartListener(
-                index: index,
-                child: Icon(Icons.drag_handle, color: isCompleted ? colorScheme.onSurfaceVariant : null),
-              ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  /// Checkbox, margins, padding and the gaps of the tile.
+  static const _chromeWidth = 112.0;
+
+  /// Room the title needs beside the buttons at normal text size.
+  static const _minTitleWidth = 100.0;
 }

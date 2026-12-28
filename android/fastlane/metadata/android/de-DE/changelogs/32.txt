@@ -1,0 +1,4 @@
+• Breite Bildschirme: Aufgaben direkt neben der Tagesliste ansehen und bearbeiten.
+• Besser nutzbar mit großer Schrift, Screenreader und reduzierter Bewegung.
+• Größere Tippflächen zum Abhaken und für die Schaltflächen einer Aufgabe.
+• Fokusmodus und Statistik bleiben auf großen Bildschirmen zentriert und gut lesbar.

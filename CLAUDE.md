@@ -30,6 +30,7 @@ Rules that follow from this:
 - Every plugin added to `pubspec.yaml` must support all six platforms, or be wrapped so the app degrades gracefully where it is missing (feature hidden, not a crash).
 - The database must work on web too (Drift WASM / `drift_flutter`), so keep database setup in one place (`lib/core/database/`). The native file is `<app documents>/focused_task.sqlite` – never change name or location (users would lose their data). After upgrading `drift` or `sqlite3`, update `web/drift_worker.js` and `web/sqlite3.wasm` (README → Web; CI checks them).
 - Layouts must work from a 360 px phone up to a wide desktop window. Prefer adaptive layouts (`LayoutBuilder`, `NavigationRail` on wide screens) over fixed sizes.
+- Accessibility: every screen passes the tap-target, label and contrast guidelines and fits text scale 2.0 on a 360 px phone (`test/accessibility/` – add new screens there). Icon buttons have tooltips, animations respect `MediaQuery.disableAnimations` (`motionDuration`). Task forms open with `openTaskForm` and leaving the plan goes through `leavePlanFor` (two-pane plan from `twoPaneWidth`).
 - Respect platform conventions: back gesture/button on Android (`PopScope`), keyboard shortcuts and window focus on desktop, safe areas on mobile.
 - Before calling a change done, at minimum run `flutter analyze` and `flutter test`; if platform code was touched, also build the affected targets (e.g. `flutter build web`, `flutter build windows`).
 

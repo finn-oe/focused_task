@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/features/tasks/domain/stats/stats_report.dart';
 import 'package:focused_task/features/tasks/presentation/stats/stats_range.dart';
 import 'package:focused_task/features/tasks/presentation/stats/widgets/stats_cards.dart';
@@ -27,26 +28,22 @@ class StatsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.statsTitle)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(statsReportProvider(query).future),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _RangeSelector(range: period.range),
-                const SizedBox(height: 8),
-                _PeriodNavigator(period: period, firstWeekday: firstWeekday),
-                const SizedBox(height: 8),
-                switch (report) {
-                  AsyncValue(:final value?) => value.isEmpty ? const StatsEmptyState() : _StatsContent(report: value),
-                  AsyncError() => Center(child: Text(l10n.statsUnavailable)),
-                  _ => const Center(child: CircularProgressIndicator()),
-                },
-                const SizedBox(height: 12),
-                _GoalSection(year: query.range.start.year),
-              ],
-            ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => ListView(
+            padding: centeredContentPadding(constraints.maxWidth),
+            children: [
+              _RangeSelector(range: period.range),
+              const SizedBox(height: 8),
+              _PeriodNavigator(period: period, firstWeekday: firstWeekday),
+              const SizedBox(height: 8),
+              switch (report) {
+                AsyncValue(:final value?) => value.isEmpty ? const StatsEmptyState() : _StatsContent(report: value),
+                AsyncError() => Center(child: Text(l10n.statsUnavailable)),
+                _ => const Center(child: CircularProgressIndicator()),
+              },
+              const SizedBox(height: 12),
+              _GoalSection(year: query.range.start.year),
+            ],
           ),
         ),
       ),

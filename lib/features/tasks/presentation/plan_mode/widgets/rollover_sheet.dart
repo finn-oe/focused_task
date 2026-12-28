@@ -50,12 +50,13 @@ class _RolloverSheetState extends State<_RolloverSheet> {
           children: [
             Text(l10n.planRolloverTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 4),
-            Text(l10n.planRolloverMessage(widget.tasks.length), style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 8),
+            // Everything between title and buttons scrolls, so large text fits too.
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 children: [
+                  Text(l10n.planRolloverMessage(widget.tasks.length), style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 8),
                   for (final task in widget.tasks)
                     CheckboxListTile(
                       value: _selected.contains(task.id),
@@ -65,11 +66,11 @@ class _RolloverSheetState extends State<_RolloverSheet> {
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
                     ),
+                  const SizedBox(height: 8),
+                  Text(l10n.planRolloverSettingsHint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Text(l10n.planRolloverSettingsHint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.end,

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
+import 'package:focused_task/core/ui/motion.dart';
 import 'package:focused_task/core/ui/themes/app_themes.dart';
 import 'package:focused_task/core/services/desktop_shell.dart';
 import 'package:focused_task/core/services/notification_service.dart';
@@ -57,6 +58,7 @@ class FocusedTaskApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       routerConfig: router,
+      builder: (context, child) => ReducedMotion(child: child!),
     );
   }
 }

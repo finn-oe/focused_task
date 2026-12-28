@@ -44,11 +44,11 @@ void main() {
     await tester.pump();
 
     expect(find.text('Write tests'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.circle_outlined));
+    await tester.tap(find.byType(Checkbox));
     await tester.pump();
 
     expect(repository.task(1).isCompleted, isTrue);
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
   });
 
   testWidgets('offers to recover an unfinished session up to its last activity', (tester) async {

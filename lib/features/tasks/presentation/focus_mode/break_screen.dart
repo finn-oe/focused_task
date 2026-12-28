@@ -9,6 +9,7 @@ import 'package:focused_task/core/utils/duration_extensions.dart';
 import 'package:focused_task/core/utils/lifecycle_observer.dart';
 import 'package:focused_task/features/breaks/domain/interval_planner.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/focus_notifier.dart';
+import 'package:focused_task/features/tasks/presentation/focus_mode/widgets/timer_box.dart';
 
 /// The break of a work/break cycle (#27): a countdown with a hint to step away, then "Ready? Continue with …".
 ///
@@ -111,7 +112,11 @@ class _CountdownView extends StatelessWidget {
       children: [
         Icon(Icons.self_improvement, size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 16),
-        Text(remaining.toClockString(), key: const Key('breakCountdown'), textAlign: TextAlign.center, style: theme.textTheme.displayMedium),
+        Semantics(
+          label: l10n.breakSemanticsRemaining(wholeMinutesLeft(remaining)),
+          excludeSemantics: true,
+          child: Text(remaining.toClockString(), key: const Key('breakCountdown'), textAlign: TextAlign.center, style: theme.textTheme.displayMedium),
+        ),
         const SizedBox(height: 16),
         Text(l10n.breakHint, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
         const SizedBox(height: 32),

@@ -26,7 +26,7 @@ class FinishedForTodayScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.finishedTitle),
-        leading: IconButton(onPressed: () => context.go(AppRoutes.plan), icon: const Icon(Icons.close)),
+        leading: IconButton(tooltip: l10n.commonClose, onPressed: () => context.go(AppRoutes.plan), icon: const Icon(Icons.close)),
       ),
       body: Center(
         child: SingleChildScrollView(

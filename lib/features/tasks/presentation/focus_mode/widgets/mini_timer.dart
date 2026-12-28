@@ -44,13 +44,17 @@ class MiniTimer extends ConsumerWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          timer,
-                          key: const Key('focusMiniTimer'),
-                          style: theme.textTheme.headlineLarge?.copyWith(color: color),
+                      child: Semantics(
+                        label: focusTimerSemanticsLabel(l10n, state),
+                        excludeSemantics: true,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            timer,
+                            key: const Key('focusMiniTimer'),
+                            style: theme.textTheme.headlineLarge?.copyWith(color: color),
+                          ),
                         ),
                       ),
                     ),

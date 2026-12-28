@@ -8,6 +8,7 @@ import 'package:focused_task/core/platform/desktop.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/keyboard.dart';
+import 'package:focused_task/core/ui/layout.dart';
 import 'package:focused_task/core/utils/duration_extensions.dart';
 import 'package:focused_task/core/utils/lifecycle_observer.dart';
 import 'package:focused_task/features/breaks/domain/interval_planner.dart';
@@ -186,12 +187,18 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 ? MiniTimer(state: state, onExpand: _expand, onPauseResume: _togglePause, onComplete: notifier.completeCurrentTask)
                 : minimal
                 ? _MinimalFocusBody(state: state, onComplete: notifier.completeCurrentTask)
-                : _FocusBody(
-                    state: state,
-                    onComplete: () async {
-                      await notifier.completeCurrentTask();
-                    },
-                    onExit: _exitToPlan,
+                : Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: contentMaxWidth),
+                      child: _FocusBody(
+                        state: state,
+                        onComplete: () async {
+                          await notifier.completeCurrentTask();
+                        },
+                        onExit: _exitToPlan,
+                      ),
+                    ),
                   ),
           ),
         ),
@@ -222,85 +229,92 @@ class _FocusBody extends ConsumerWidget {
     final progress = hasTodos ? (completedTodos / totalTodos) : 0.0;
     final percentage = hasTodos ? (progress * 100).toInt() : 0;
 
+    // Scrolls as a whole when it doesn't fit (large text, small screen); otherwise the fields sit above the buttons.
+    final content = [
+      Row(
+        children: [
+          Expanded(
+            child: TaskTimer(elapsed: state.currentTaskDuration, targetMinutes: task.targetDurationMinutes),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: SessionTimer(duration: state.totalSessionDuration)),
+        ],
+      ),
+      if (state.intervals case final intervals? when intervals.phase == IntervalPhase.work) ...[
+        const SizedBox(height: 8),
+        _BreakCountdown(remaining: intervals.remaining(state.now)),
+      ],
+      const SizedBox(height: 24),
+
+      // --- Progress Bar ---
+      if (hasTodos) ...[
+        Row(
+          children: [
+            Expanded(
+              child: LinearProgressIndicator(value: progress, minHeight: 8, borderRadius: BorderRadius.circular(8)),
+            ),
+            const SizedBox(width: 12),
+            Text(context.l10n.commonPercent(percentage), style: Theme.of(context).textTheme.titleSmall),
+          ],
+        ),
+        const SizedBox(height: 24),
+      ],
+
+      // --- Task Header ---
+      Text(task.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
+      if (task.description != null && task.description!.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text(task.description!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+      ],
+      const SizedBox(height: 24),
+
+      if (hasTodos)
+        Material(
+          color: Colors.transparent,
+          child: Column(
+            children: [
+              for (final todo in task.todos)
+                CheckboxListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  title: Text(
+                    todo.title,
+                    style: TextStyle(
+                      decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
+                      color: todo.isCompleted ? Theme.of(context).colorScheme.onSurfaceVariant : null,
+                    ),
+                  ),
+                  value: todo.isCompleted,
+                  onChanged: (val) {
+                    if (val != null) {
+                      ref.read(focusModeNotifierProvider.notifier).toggleTodoCompletion(todo.id!);
+                    }
+                  },
+                ),
+            ],
+          ),
+        ),
+      const Spacer(),
+      const _QuickSubTaskField(),
+      const SizedBox(height: 8),
+      const _ParkThoughtField(),
+    ];
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TaskTimer(elapsed: state.currentTaskDuration, targetMinutes: task.targetDurationMinutes),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: SessionTimer(duration: state.totalSessionDuration)),
-            ],
-          ),
-          if (state.intervals case final intervals? when intervals.phase == IntervalPhase.work) ...[
-            const SizedBox(height: 8),
-            _BreakCountdown(remaining: intervals.remaining(state.now)),
-          ],
-          const SizedBox(height: 24),
-
           Expanded(
-            child: Column(
-              children: [
-                // --- Progress Bar ---
-                if (hasTodos) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: LinearProgressIndicator(value: progress, minHeight: 8, borderRadius: BorderRadius.circular(8)),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(context.l10n.commonPercent(percentage), style: Theme.of(context).textTheme.titleSmall),
-                    ],
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: content),
                   ),
-                  const SizedBox(height: 24),
-                ],
-
-                // --- Task Header ---
-                Text(task.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
-                if (task.description != null && task.description!.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(task.description!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-                ],
-                const SizedBox(height: 24),
-
-                if (hasTodos)
-                  Expanded(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: ListView.builder(
-                        itemCount: task.todos.length,
-                        itemBuilder: (context, index) {
-                          final todo = task.todos[index];
-                          return CheckboxListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                            title: Text(
-                              todo.title,
-                              style: TextStyle(
-                                decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
-                                color: todo.isCompleted ? Theme.of(context).colorScheme.onSurfaceVariant : null,
-                              ),
-                            ),
-                            value: todo.isCompleted,
-                            onChanged: (val) {
-                              if (val != null) {
-                                ref.read(focusModeNotifierProvider.notifier).toggleTodoCompletion(todo.id!);
-                              }
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                const _QuickSubTaskField(),
-                const SizedBox(height: 8),
-                const _ParkThoughtField(),
-              ],
+                ),
+              ),
             ),
           ),
 
@@ -399,12 +413,16 @@ class _MinimalFocusBody extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        timer,
-                        key: const Key('focusMinimalTimer'),
-                        style: theme.textTheme.displayLarge?.copyWith(color: overdue ? theme.colorScheme.error : null),
+                    Semantics(
+                      label: focusTimerSemanticsLabel(l10n, state),
+                      excludeSemantics: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          timer,
+                          key: const Key('focusMinimalTimer'),
+                          style: theme.textTheme.displayLarge?.copyWith(color: overdue ? theme.colorScheme.error : null),
+                        ),
                       ),
                     ),
                     if (state.intervals case final intervals? when intervals.phase == IntervalPhase.work) ...[
@@ -505,10 +523,16 @@ class _BreakCountdown extends StatelessWidget {
       children: [
         Icon(Icons.self_improvement, size: 18, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 6),
-        Text(
-          context.l10n.focusBreakIn(remaining.toClockString()),
-          key: const Key('focusBreakIn'),
-          style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        Flexible(
+          child: Semantics(
+            label: context.l10n.focusSemanticsBreakIn(wholeMinutesLeft(remaining)),
+            excludeSemantics: true,
+            child: Text(
+              context.l10n.focusBreakIn(remaining.toClockString()),
+              key: const Key('focusBreakIn'),
+              style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
         ),
       ],
     );
