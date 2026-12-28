@@ -29,5 +29,6 @@ REFLEKTIEREN
 • Sieh, wie oft du pro Fokusstunde unterbrochen wurdest.
 
 PRIVAT
+• Sicherung exportieren und auf einem anderen Gerät wiederherstellen, oder CSV-Dateien für Tabellenprogramme.
 • Alle Daten bleiben auf deinem Gerät. Kein Konto, keine Werbung, kein Tracking.
 • Helles und dunkles Design, Deutsch und Englisch.

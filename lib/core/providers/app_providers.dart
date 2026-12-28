@@ -5,9 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focused_task/core/database/app_database.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/services/desktop_shell.dart';
+import 'package:focused_task/core/services/file_exchange.dart';
 import 'package:focused_task/core/services/notification_service.dart';
 import 'package:focused_task/core/services/target_alarm.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
+import 'package:focused_task/features/backup/data/backup_repository_impl.dart';
+import 'package:focused_task/features/backup/data/backup_settings_store.dart';
+import 'package:focused_task/features/backup/domain/backup_service.dart';
+import 'package:focused_task/features/backup/domain/i_backup_repository.dart';
+import 'package:focused_task/features/backup/presentation/auto_backup_notifier.dart';
+import 'package:focused_task/features/backup/presentation/backup_notifier.dart';
 import 'package:focused_task/features/breaks/domain/interval_settings.dart';
 import 'package:focused_task/features/calendar/presentation/calendar_notifier.dart';
 import 'package:focused_task/features/categories/data/category_repository_impl.dart';
@@ -83,6 +90,21 @@ final recurrenceRepositoryProvider = Provider<IRecurrenceRepository>((ref) {
 final inboxRepositoryProvider = Provider<IInboxRepository>((ref) {
   return InboxRepositoryImpl(ref.watch(appDatabaseProvider));
 });
+
+/// Export, import and backup (#33).
+final backupRepositoryProvider = Provider<IBackupRepository>((ref) => BackupRepositoryImpl(ref.watch(appDatabaseProvider)));
+
+/// File dialogs, the share sheet and downloads. Replaced by a fake in tests.
+final fileExchangeProvider = Provider<FileExchange>((ref) => const PlatformFileExchange());
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(backupRepositoryProvider), PreferencesBackupSettingsStore(ref.watch(sharedPreferencesProvider))),
+);
+
+final backupNotifierProvider = NotifierProvider.autoDispose<BackupNotifier, bool>(BackupNotifier.new);
+
+/// The weekly backup on desktop. Listened to by the app root.
+final autoBackupProvider = NotifierProvider<AutoBackupNotifier, AutoBackupState>(AutoBackupNotifier.new);
 
 /// Parked thoughts waiting for review (#28), and what to do with them.
 final inboxNotifierProvider = NotifierProvider<InboxNotifier, InboxState>(InboxNotifier.new);

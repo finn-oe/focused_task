@@ -29,5 +29,6 @@ REFLECT
 • See how often you were interrupted per focus hour.
 
 PRIVATE BY DESIGN
+• Export a backup, restore it on another device, or export CSV files for spreadsheets.
 • All data stays on your device. No account, no ads, no tracking.
 • Light and dark theme, English and German.

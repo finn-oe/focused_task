@@ -2743,6 +2743,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get commonClose;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get settingsBackup;
+
+  /// No description provided for @settingsBackupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on this device. Export it to keep a backup or to move it to another device.'**
+  String get settingsBackupInfo;
+
+  /// No description provided for @settingsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get settingsExport;
+
+  /// No description provided for @settingsExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything, including settings, in one JSON file'**
+  String get settingsExportHint;
+
+  /// No description provided for @settingsExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get settingsExportCsv;
+
+  /// No description provided for @settingsExportCsvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and focus sessions for spreadsheets'**
+  String get settingsExportCsvHint;
+
+  /// No description provided for @settingsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get settingsImport;
+
+  /// No description provided for @settingsImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your data or replace it'**
+  String get settingsImportHint;
+
+  /// No description provided for @settingsExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Export finished'**
+  String get settingsExportDone;
+
+  /// No description provided for @settingsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The export failed. Nothing was changed.'**
+  String get settingsExportFailed;
+
+  /// No description provided for @settingsImportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported: {date}'**
+  String settingsImportDate(String date);
+
+  /// No description provided for @settingsImportContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains {tasks, plural, =1{1 task} other{{tasks} tasks}} and {sessions, plural, =1{1 session} other{{sessions} sessions}}.'**
+  String settingsImportContent(int tasks, int sessions);
+
+  /// No description provided for @settingsImportModes.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge adds what is missing and keeps your data and settings. Replace all deletes your data first and restores the backup with its settings.'**
+  String get settingsImportModes;
+
+  /// No description provided for @settingsImportMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get settingsImportMerge;
+
+  /// No description provided for @settingsImportReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all'**
+  String get settingsImportReplace;
+
+  /// No description provided for @settingsReplaceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get settingsReplaceConfirmTitle;
+
+  /// No description provided for @settingsReplaceConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{tasks, plural, =1{1 task} other{{tasks} tasks}} and {sessions, plural, =1{1 session} other{{sessions} sessions}} on this device will be deleted, including their tracked time. This can\'t be undone.'**
+  String settingsReplaceConfirmMessage(int tasks, int sessions);
+
+  /// No description provided for @settingsImportReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {tasks, plural, =1{1 task} other{{tasks} tasks}} and {sessions, plural, =1{1 session} other{{sessions} sessions}}.'**
+  String settingsImportReplaced(int tasks, int sessions);
+
+  /// No description provided for @settingsImportMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {tasks, plural, =1{1 task} other{{tasks} tasks}} and {sessions, plural, =1{1 session} other{{sessions} sessions}}; {skipped, plural, =1{1 task was} other{{skipped} tasks were}} already there.'**
+  String settingsImportMerged(int tasks, int sessions, int skipped);
+
+  /// No description provided for @settingsImportFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import not possible'**
+  String get settingsImportFailedTitle;
+
+  /// No description provided for @settingsImportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Focused Task backup, or it is damaged. Your data was not changed.'**
+  String get settingsImportInvalid;
+
+  /// No description provided for @settingsImportNewerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made with a newer version of the app. Update the app and try again. Your data was not changed.'**
+  String get settingsImportNewerVersion;
+
+  /// No description provided for @settingsImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The import failed. Your data was not changed.'**
+  String get settingsImportFailed;
+
+  /// No description provided for @settingsAutoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly automatic backup'**
+  String get settingsAutoBackup;
+
+  /// No description provided for @settingsAutoBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves a backup into a folder of your choice while the app runs'**
+  String get settingsAutoBackupHint;
+
+  /// No description provided for @settingsAutoBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder: {folder}'**
+  String settingsAutoBackupFolder(String folder);
+
+  /// No description provided for @settingsAutoBackupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String settingsAutoBackupLast(String date);
+
+  /// No description provided for @settingsAutoBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup failed. Check the folder.'**
+  String get settingsAutoBackupFailed;
+
+  /// No description provided for @settingsAutoBackupChangeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder'**
+  String get settingsAutoBackupChangeFolder;
+
+  /// No description provided for @settingsCsvDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get settingsCsvDate;
+
+  /// No description provided for @settingsCsvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get settingsCsvTitle;
+
+  /// No description provided for @settingsCsvDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get settingsCsvDescription;
+
+  /// No description provided for @settingsCsvCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get settingsCsvCompleted;
+
+  /// No description provided for @settingsCsvPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get settingsCsvPriority;
+
+  /// No description provided for @settingsCsvCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get settingsCsvCategory;
+
+  /// No description provided for @settingsCsvTargetMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Target minutes'**
+  String get settingsCsvTargetMinutes;
+
+  /// No description provided for @settingsCsvTrackedMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked minutes'**
+  String get settingsCsvTrackedMinutes;
+
+  /// No description provided for @settingsCsvStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get settingsCsvStartTime;
+
+  /// No description provided for @settingsCsvDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get settingsCsvDueDate;
+
+  /// No description provided for @settingsCsvDueTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Due time'**
+  String get settingsCsvDueTime;
+
+  /// No description provided for @settingsCsvSubtasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-tasks done'**
+  String get settingsCsvSubtasksDone;
+
+  /// No description provided for @settingsCsvSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-tasks'**
+  String get settingsCsvSubtasks;
+
+  /// No description provided for @settingsCsvDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get settingsCsvDay;
+
+  /// No description provided for @settingsCsvStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get settingsCsvStart;
+
+  /// No description provided for @settingsCsvEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get settingsCsvEnd;
+
+  /// No description provided for @settingsCsvDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (minutes)'**
+  String get settingsCsvDurationMinutes;
+
+  /// No description provided for @settingsCsvTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get settingsCsvTask;
+
+  /// No description provided for @settingsCsvType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get settingsCsvType;
+
+  /// No description provided for @settingsCsvInterruptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Interruptions'**
+  String get settingsCsvInterruptions;
+
+  /// No description provided for @settingsCsvYes.
+  ///
+  /// In en, this message translates to:
+  /// **'yes'**
+  String get settingsCsvYes;
+
+  /// No description provided for @settingsCsvNo.
+  ///
+  /// In en, this message translates to:
+  /// **'no'**
+  String get settingsCsvNo;
+
+  /// No description provided for @settingsCsvFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get settingsCsvFocus;
+
+  /// No description provided for @settingsCsvBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get settingsCsvBreak;
+
+  /// No description provided for @commonOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -88,13 +88,18 @@ compared to reality – so you can get a little more dedicated every day.
   longest streak of working days that reached the goal and the goal days per month; "finished for today" sums up the
   day. Days off neither break nor extend a streak, and today only counts once the goal is reached. Past days are judged
   by the current goal. While you focus, a notification says when the goal is reached (once a day).
+- **Export, import & backup** (Settings → Data) – a JSON backup of everything including settings, restored with *Merge*
+  (adds what is missing, keeps your data) or *Replace all* (after a confirmation); CSV files of tasks and focus
+  sessions for spreadsheets. Phones hand the files to the share sheet, desktops use a save dialog, the web downloads
+  them. On Windows and Linux the app can also save a backup into a folder of your choice once a week while it runs
+  (old backups are kept; not on macOS, whose sandbox forgets the folder).
 - **Languages** – English and German; follows the system language or can be chosen in the settings.
 - **Settings** – light/dark/system theme, language, the daily rollover prompt, data retention, focus-mode behaviour,
-  daily focus goal and working days, work/break intervals, reminders & dates.
+  daily focus goal and working days, work/break intervals, reminders & dates, data export and import.
 
 ### Planned
 
-Data export and full support for every Flutter platform.
+Full support for every Flutter platform.
 See [Roadmap](#roadmap).
 
 ## Platforms
@@ -172,6 +177,7 @@ lib/
 │   ├── ui/themes/          # light & dark Material 3 themes
 │   └── utils/              # formatting, fractional indexing, lifecycle observer
 └── features/
+    ├── backup/             # export/import: BackupCodec, MergePlanner, CsvExport (pure), Drift mapping, settings section
     ├── breaks/             # work/break cycles: IntervalSettings, IntervalPlanner (pure state machine)
     ├── categories/         # task categories: TaskCategory, ICategoryRepository, management screen
     ├── goals/              # daily focus goal: FocusGoal, StreakCalculator, progress ring
@@ -208,6 +214,10 @@ How the pieces fit together:
   `recurrence_exceptions` the days whose occurrence was deleted. Occurrences are `tasks` rows with `recurrence_id` and
   `occurrence_date` (unique together), inserted with `INSERT OR IGNORE`, so creating them twice adds nothing. "This
   and future" ends the old rule the day before and starts a new one; occurrences with tracked time are kept.
+- **Backup:** `{"format": "focused_task.backup", "version": 1, "schemaVersion": …}` with one list per table. Instants
+  are ISO-8601 with offset; calendar dates are local midnight and stay the same date in another time zone. Files of a
+  newer version or schema are rejected. Import is one transaction. Merge matches tasks by occurrence, shared session,
+  or title and day, and never counts a session twice; at most one session stays open.
 - **Routes:** `/plan` (home), `/task-form`, `/task-schedule`, `/task-repeat`, `/focus?day=…&task=…&category=…`, `/pause`, `/break`, `/finished-for-today`, `/stats`,
   `/settings`, `/settings/categories`, `/settings/reminders`.
 

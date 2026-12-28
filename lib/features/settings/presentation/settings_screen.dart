@@ -7,6 +7,7 @@ import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/layout.dart';
+import 'package:focused_task/features/backup/presentation/backup_section.dart';
 import 'package:focused_task/features/breaks/domain/interval_settings.dart';
 import 'package:focused_task/features/goals/domain/focus_goal.dart';
 import 'package:focused_task/features/settings/presentation/settings_state.dart';
@@ -88,6 +89,8 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go(AppRoutes.categories),
           ),
+          const SizedBox(height: 24),
+          const BackupSection(),
           const SizedBox(height: 24),
           Text(l10n.settingsDataRetention, style: textTheme.titleLarge),
           const SizedBox(height: 8),
