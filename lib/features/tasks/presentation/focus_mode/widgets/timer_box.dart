@@ -2,6 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/utils/duration_extensions.dart';
+import 'package:focused_task/features/tasks/presentation/focus_mode/focus_notifier.dart';
+
+/// The single timer of the minimal layout, the mini timer and the tray: the time left until the target (`+` when over),
+/// or the time spent on a task without one.
+(String text, bool overdue) focusTimerText(FocusModeState state) {
+  final target = state.currentTask?.targetDurationMinutes;
+  final elapsed = state.currentTaskDuration;
+  if (target == null) return (elapsed.toClockString(), false);
+  final remaining = Duration(minutes: target) - elapsed;
+  return remaining.isNegative ? ('+${remaining.toClockString()}', true) : (remaining.toClockString(), false);
+}
 
 /// Labeled timer value used in focus mode.
 class TimerBox extends StatelessWidget {

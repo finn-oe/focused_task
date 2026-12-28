@@ -6,6 +6,7 @@ import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/themes/app_themes.dart';
+import 'package:focused_task/core/services/desktop_shell.dart';
 import 'package:focused_task/core/services/notification_service.dart';
 import 'package:focused_task/core/services/target_alarm.dart';
 
@@ -16,12 +17,15 @@ Future<void> main() async {
   final targetAlarm = createTargetAlarm(notifications: notifications);
   await targetAlarm.init();
   final preferences = await SharedPreferences.getInstance();
+  final desktopShell = createDesktopShell(preferences);
+  await desktopShell.init();
   runApp(
     ProviderScope(
       overrides: [
         targetAlarmProvider.overrideWithValue(targetAlarm),
         sharedPreferencesProvider.overrideWithValue(preferences),
         notificationServiceProvider.overrideWithValue(notifications),
+        desktopShellProvider.overrideWithValue(desktopShell),
       ],
       child: const FocusedTaskApp(),
     ),
@@ -37,6 +41,8 @@ class FocusedTaskApp extends ConsumerWidget {
     ref.watch(appStartupProvider);
     // Keeps the reminders scheduled while the app runs; rebuilding the app for it isn't needed.
     ref.listen(remindersNotifierProvider, (_, _) {});
+    // Tray icon on desktop; does nothing elsewhere.
+    ref.listen(desktopTrayProvider, (_, _) {});
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(settingsNotifierProvider.select((settings) => settings.themeMode));
     final locale = ref.watch(settingsNotifierProvider.select((settings) => settings.locale));

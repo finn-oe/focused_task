@@ -56,6 +56,11 @@ compared to reality – so you can get a little more dedicated every day.
   break screen counts down and offers "Skip break", then asks "Ready? Continue with …" (or continues on its own).
   Notifications announce the break and its end in the background. Break time is recorded but never counts as focus
   time; the statistics show it separately.
+- **Desktop** (Windows, macOS, Linux) – the window's size and position are remembered. The **mini timer** button in
+  focus mode shrinks the same window to a frameless 320×120 timer that stays on top (task, time, pause, complete;
+  drag it anywhere, expand to return). A **tray / menu bar icon** offers Show, Start/Pause focus, Complete task and
+  Quit, and its tooltip shows the remaining time (Linux has no tray tooltips). **Shortcuts** in focus mode: `Space`
+  pause/resume, `Ctrl/Cmd+Enter` complete, `S` skip, `Esc` exit (asks first), `?` lists them.
 - **Target alarm** – rings when a task's target duration is reached (native alarm on Android/iOS, sound and system
   notification on desktop and web). Notification permission is asked the first time you enter focus mode; Settings
   has a test notification.
@@ -86,7 +91,7 @@ compared to reality – so you can get a little more dedicated every day.
 
 ### Planned
 
-Recurring tasks, data export and full support for every Flutter platform.
+Data export and full support for every Flutter platform.
 See [Roadmap](#roadmap).
 
 ## Platforms
@@ -100,6 +105,11 @@ The goal is to support **all platforms Flutter offers**:
 | Windows | ✅ builds and runs |
 | macOS / Linux | ⚠️ should build, not regularly tested |
 | Web | ✅ builds in CI; data is stored in the browser (IndexedDB or OPFS) |
+
+### Linux
+
+The tray icon needs the AppIndicator development package: `sudo apt-get install libayatana-appindicator3-dev`. On
+GNOME the icon only shows with an AppIndicator extension.
 
 ### Web
 

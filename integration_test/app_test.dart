@@ -2,10 +2,12 @@
 @Timeout(Duration(minutes: 3))
 library;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:focused_task/core/platform/desktop.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/features/calendar/presentation/calendar_screen.dart';
 import 'package:focused_task/features/sessions/data/focus_session_repository_impl.dart';
@@ -466,4 +468,25 @@ void main() {
     await tester.tapAndSettle(find.byTooltip('Next day'));
     expect(find.text('Stretch'), findsOneWidget);
   });
+
+  testWidgets('desktop: pause, resume and complete with the keyboard', (tester) async {
+    final app = await TestApp.start(
+      tester,
+      seed: (database) => TaskRepositoryImpl(database).createTask(title: 'Deep work', assignedDate: DateTime.now(), sortOrder: 'a0'),
+    );
+    await tester.tapAndSettle(find.text('Start focus'));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.settle();
+    expect(find.text('Resume Focus'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.settle();
+    expect(find.text('Deep work'), findsOneWidget);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.settle();
+    expect((await app.database.select(app.database.tasks).getSingle()).isCompleted, isTrue);
+  }, skip: !isDesktop);
 }
