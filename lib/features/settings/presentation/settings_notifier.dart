@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/services/notification_service.dart';
+import 'package:focused_task/features/blocker/domain/blocker_settings.dart';
 import 'package:focused_task/features/breaks/domain/interval_settings.dart';
 import 'package:focused_task/features/goals/domain/focus_goal.dart';
 import 'package:focused_task/features/reminders/domain/reminder_settings.dart';
@@ -41,6 +42,9 @@ class SettingsNotifier extends Notifier<SettingsState> {
   static const String _workStartMinuteKey = 'settings.work_start_minute';
   static const String _workEndMinuteKey = 'settings.work_end_minute';
   static const String _idleMinutesKey = 'settings.idle_minutes';
+  static const String _blockAppsKey = 'settings.block_apps';
+  static const String _doNotDisturbKey = 'settings.do_not_disturb';
+  static const String _blockedPackagesKey = 'settings.blocked_packages';
 
   late SharedPreferences _prefs;
   late ITaskRepository _repository;
@@ -74,6 +78,11 @@ class SettingsNotifier extends Notifier<SettingsState> {
       focusMinimalLayout: prefs.getBool(_focusMinimalLayoutKey) ?? false,
       collapseCompleted: prefs.getBool(_collapseCompletedKey) ?? false,
       reminders: _loadReminders(prefs),
+      blocker: BlockerSettings(
+        blockApps: prefs.getBool(_blockAppsKey) ?? false,
+        doNotDisturb: prefs.getBool(_doNotDisturbKey) ?? false,
+        blockedPackages: {...?prefs.getStringList(_blockedPackagesKey)},
+      ),
     );
   }
 
@@ -239,6 +248,20 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> setPauseOnBackground(bool value) async {
     await _prefs.setBool(_pauseOnBackgroundKey, value);
     state = state.copyWith(pauseOnBackground: value);
+  }
+
+  /// Changes the app blocker (#7); a running focus session picks it up with its next start.
+  Future<void> setBlocker(BlockerSettings blocker) async {
+    state = state.copyWith(blocker: blocker);
+    await _prefs.setBool(_blockAppsKey, blocker.blockApps);
+    await _prefs.setBool(_doNotDisturbKey, blocker.doNotDisturb);
+    await _prefs.setStringList(_blockedPackagesKey, blocker.blockedPackages.toList()..sort());
+  }
+
+  Future<void> setAppBlocked(String packageName, bool blocked) {
+    final packages = {...state.blocker.blockedPackages};
+    blocked ? packages.add(packageName) : packages.remove(packageName);
+    return setBlocker(state.blocker.copyWith(blockedPackages: packages));
   }
 
   Future<void> setFocusMinimalLayout(bool value) async {

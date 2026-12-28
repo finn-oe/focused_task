@@ -157,6 +157,17 @@ class SettingsScreen extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             onChanged: notifier.setFocusMinimalLayout,
           ),
+          if (ref.watch(focusGuardProvider).isSupported)
+            ListTile(
+              key: const Key('settingsAppBlocker'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.block),
+              title: Text(l10n.blockerTitle),
+              subtitle: Text(state.pauseOnBackground ? l10n.blockerNeedsNoPause : l10n.blockerHint),
+              trailing: const Icon(Icons.chevron_right),
+              enabled: !state.pauseOnBackground,
+              onTap: () => context.go(AppRoutes.appBlocker),
+            ),
           const _IntervalsSection(),
           const SizedBox(height: 24),
           const _GoalsSection(),

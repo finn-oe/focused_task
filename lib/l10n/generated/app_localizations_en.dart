@@ -1600,5 +1600,99 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get blockerTitle => 'App blocker';
+
+  @override
+  String get blockerHint => 'Close off distracting apps while you focus';
+
+  @override
+  String get blockerNeedsNoPause => 'Turn off \"Pause when minimized or locked\" to use the app blocker.';
+
+  @override
+  String get blockerBlockApps => 'Block apps while focusing';
+
+  @override
+  String get blockerBlockAppsHint => 'Shows a block screen when you open one of the chosen apps during focus.';
+
+  @override
+  String get blockerUsageAccess => 'Usage access';
+
+  @override
+  String get blockerOverlayAccess => 'Display over other apps';
+
+  @override
+  String get blockerOverlayAccessHint => 'Needed so the block screen can open over another app.';
+
+  @override
+  String get blockerDndAccess => 'Do Not Disturb access';
+
+  @override
+  String get blockerAccessGranted => 'Granted';
+
+  @override
+  String get blockerAccessMissing => 'Not granted';
+
+  @override
+  String get blockerGrant => 'Grant';
+
+  @override
+  String get blockerDnd => 'Do Not Disturb while focusing';
+
+  @override
+  String get blockerDndHint => 'Silences notifications while a focus session runs.';
+
+  @override
+  String blockerApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Blocked apps ($count)', one: 'Blocked apps (1)', zero: 'Blocked apps');
+    return '$_temp0';
+  }
+
+  @override
+  String get blockerSearch => 'Search apps';
+
+  @override
+  String get blockerNoApps => 'No apps found.';
+
+  @override
+  String get blockerDisclosureTitle => 'Usage access';
+
+  @override
+  String get blockerDisclosureText =>
+      'To block apps, Focused Task needs Android\'s usage access. While a focus session runs, it reads which app is in front, only to show the block screen over the apps you chose. This information is not stored, not shared and never leaves your device.';
+
+  @override
+  String get blockerDisclosureAccept => 'Agree';
+
+  @override
+  String get blockerAlertChannel => 'Blocked apps';
+
+  @override
+  String blockerActiveTitle(String task) {
+    return 'Focus active – $task';
+  }
+
+  @override
+  String get blockerActiveText => 'The apps you chose are blocked.';
+
+  @override
+  String blockerBreakTitle(String task) {
+    return 'Break – $task';
+  }
+
+  @override
+  String get blockerBreakText => 'Apps are not blocked during the break.';
+
+  @override
+  String blockerBlockedMessage(String app, String task) {
+    return '$app is blocked while you focus on $task';
+  }
+
+  @override
+  String get blockerCloseApp => 'Close app';
+
+  @override
+  String get blockerBack => 'Back to Focused Task';
+
+  @override
   String get commonClose => 'Close';
 }

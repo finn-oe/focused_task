@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
 import 'package:focused_task/core/services/notification_service.dart';
 import 'package:focused_task/core/services/target_alarm.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
@@ -155,6 +156,14 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
   late NotificationService _notifications;
   late IInboxRepository _inbox;
   late IRecurrenceRepository _recurrence;
+  late FocusGuard _guard;
+
+  /// Whether the blocker service runs and whether Do Not Disturb was asked for (#7).
+  bool _isGuarding = false;
+  bool _isDnd = false;
+
+  /// App blocks already counted since the user left, so coming back doesn't count the same switch again.
+  int _blocksWhileAway = 0;
   Timer? _ticker;
 
   /// When the app lost the user's attention, and the focus session that was running then (#28).
@@ -193,6 +202,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     _notifications = ref.watch(notificationServiceProvider);
     _inbox = ref.watch(inboxRepositoryProvider);
     _recurrence = ref.watch(recurrenceRepositoryProvider);
+    _guard = ref.watch(focusGuardProvider);
     ref.onDispose(_stopTicker);
     return FocusModeState.initial();
   }
@@ -233,6 +243,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     if (task == null) return;
 
     await _cancelReminders();
+    await _collectBlocks();
     final sessionId = _sessionId;
     _sessionId = null;
     if (sessionId != null) {
@@ -339,6 +350,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
         isBreakOver: false,
       );
       await _notifications.cancel(NotificationIds.breakStarts);
+      await _syncGuard();
       return;
     }
 
@@ -368,6 +380,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     await _scheduleTargetAlarm(current, now);
     await _scheduleBreakNotification();
     await _scheduleGoalNotification(now);
+    await _syncGuard();
   }
 
   /// Pauses the running session; [reason] is recorded in the session log.
@@ -380,6 +393,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     await _cancelReminders();
 
     final now = clock.now();
+    await _collectBlocks();
     final sessionId = _sessionId;
     _sessionId = null;
     if (sessionId != null) {
@@ -400,6 +414,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
       // The work interval stops with the session and continues with the time that was left.
       intervals: state.intervals?.pause(now),
     );
+    await _syncGuard();
   }
 
   /// Continues a paused session. Does nothing during a break: the break screen goes on with [skipBreak] or
@@ -436,6 +451,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     }
     await _scheduleBreakNotification();
     await _scheduleGoalNotification(now);
+    await _syncGuard();
   }
 
   /// Handles every phase of the work/break cycle that is over at [now], in order: after the app was suspended for a
@@ -464,6 +480,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     // The break notification is due right now and must still arrive while the app is in the background.
     await _cancelReminders(keepBreakNotification: true);
     final task = state.currentTask;
+    await _collectBlocks();
     final sessionId = _sessionId;
     _sessionId = null;
     if (sessionId != null) {
@@ -484,6 +501,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
       isBreakOver: false,
     );
     await _scheduleBreakOverNotification();
+    await _syncGuard();
   }
 
   /// The break is over at [at]: with auto-start the next work interval starts there, otherwise it waits for the user.
@@ -492,7 +510,11 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     final intervals = state.intervals!;
     final autoStart = intervals.settings.autoStart;
     state = state.copyWith(intervals: intervals.next(at, start: false), isBreakOver: !autoStart, now: clock.now());
-    if (autoStart) await _startWork(at);
+    if (autoStart) {
+      await _startWork(at);
+    } else {
+      await _syncGuard();
+    }
   }
 
   Future<void> _closeBreakSession(DateTime at, EndReason reason) async {
@@ -556,6 +578,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     }
 
     await _cancelReminders();
+    await _collectBlocks();
     _sessionId = null;
     await _repository.completeTask(taskId: task.id, completedAt: clock.now());
     state = state.copyWith(queue: state.queue.skip(1).toList());
@@ -569,21 +592,80 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     if (_awaySince != null) return;
     _awaySince = clock.now();
     _awaySessionId = state.isPaused ? null : _sessionId;
+    _blocksWhileAway = 0;
   }
 
   /// The user is back. Being away from a running focus session for [interruptionThreshold] or longer counts one
   /// interruption on that session (also if it was paused meanwhile because the app went to the background); after
   /// [welcomeBackThreshold], [FocusModeState.awayFor] says how long. Leaving during a break is not a distraction.
   Future<void> appReturned() async {
+    await _collectBlocks();
     final since = _awaySince;
     final sessionId = _awaySessionId;
+    final blocked = _blocksWhileAway > 0;
     _awaySince = null;
     _awaySessionId = null;
+    _blocksWhileAway = 0;
     if (since == null || sessionId == null) return;
     final away = clock.now().difference(since);
     if (away < interruptionThreshold) return;
-    await _sessions.addInterruption(sessionId);
+    // Blocked apps were already counted one by one; this switch is not another interruption.
+    if (!blocked) await _sessions.addInterruption(sessionId);
     if (away >= welcomeBackThreshold) state = state.copyWith(awayFor: away);
+  }
+
+  /// Every app the blocker closed off counts as one interruption of the running focus session (#7).
+  Future<void> _collectBlocks() async {
+    final sessionId = _sessionId;
+    if (!_isGuarding || sessionId == null) return;
+    final blocks = await _guard.takeBlockCount();
+    if (_awaySince != null) _blocksWhileAway += blocks;
+    for (var i = 0; i < blocks; i++) {
+      await _sessions.addInterruption(sessionId);
+    }
+  }
+
+  /// Brings the blocker and Do Not Disturb in line with the state (#7): on while focusing, the service idle during
+  /// breaks (Android doesn't allow starting it again from the background), off otherwise.
+  Future<void> _syncGuard() async {
+    if (!_guard.isSupported) return;
+    final settings = ref.read(blockerSettingsProvider);
+    final task = state.currentTask;
+    final focusing = task != null && !state.isPaused;
+    final onBreak = state.isOnBreak || state.isBreakOver;
+    if (task != null && settings.blockApps && settings.blockedPackages.isNotEmpty && (focusing || onBreak)) {
+      _isGuarding = true;
+      await _guard.startBlocking(_blockingRequest(task, focusing ? (settings.blockedPackages.toList()..sort()) : const []));
+    } else if (_isGuarding) {
+      _isGuarding = false;
+      await _guard.stopBlocking();
+    }
+    final dnd = focusing && settings.doNotDisturb;
+    if (dnd != _isDnd) {
+      _isDnd = dnd;
+      await _guard.setDnd(dnd);
+    }
+  }
+
+  BlockingRequest _blockingRequest(TaskEntity task, List<String> packages) {
+    final l10n = ref.read(appLocalizationsProvider);
+    return BlockingRequest(
+      packages: packages,
+      channelName: l10n.blockerTitle,
+      alertChannelName: l10n.blockerAlertChannel,
+      notificationTitle: packages.isEmpty ? l10n.blockerBreakTitle(task.title) : l10n.blockerActiveTitle(task.title),
+      notificationText: packages.isEmpty ? l10n.blockerBreakText : l10n.blockerActiveText,
+      blockedMessage: l10n.blockerBlockedMessage(BlockingRequest.appPlaceholder, task.title),
+      closeLabel: l10n.blockerCloseApp,
+      backLabel: l10n.blockerBack,
+    );
+  }
+
+  /// Removes a blocker or Do Not Disturb left over from a run of the app that ended while focusing.
+  Future<void> _clearLeftoverGuard() async {
+    if (!_guard.isSupported || _sessionId != null || _breakSessionId != null) return;
+    await _guard.stopBlocking();
+    await _guard.setDnd(false);
   }
 
   /// The "welcome back" message was shown.
@@ -622,11 +704,13 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
       now: clock.now(),
       shouldShowFinishedForToday: false,
     );
+    await _syncGuard();
   }
 
   /// Focus sessions that were left running, e.g. because the app was killed while focusing. Breaks left open hold no
   /// focus time, so they are closed at their last activity right away instead of asking.
   Future<List<FocusSession>> loadRecoverableSessions() async {
+    await _clearLeftoverGuard();
     final recoverable = <FocusSession>[];
     for (final session in await _sessions.unfinishedSessions()) {
       // Sessions this notifier is running are not left over.
@@ -694,6 +778,7 @@ class FocusModeNotifier extends Notifier<FocusModeState> {
     if (runningId != null && (_lastHeartbeat == null || now.difference(_lastHeartbeat!) >= heartbeatInterval)) {
       _lastHeartbeat = now;
       unawaited(_sessions.heartbeat(runningId, now));
+      unawaited(_collectBlocks());
     }
 
     // The alarm itself is rung by [TargetAlarm]; here we only show the in-app dialog.

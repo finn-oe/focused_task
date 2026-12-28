@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:focused_task/features/blocker/domain/blocker_settings.dart';
 import 'package:focused_task/features/breaks/domain/interval_settings.dart';
 import 'package:focused_task/features/goals/domain/focus_goal.dart';
 import 'package:focused_task/features/reminders/domain/reminder_settings.dart';
@@ -30,6 +31,7 @@ class SettingsState {
     this.focusMinimalLayout = false,
     this.collapseCompleted = false,
     this.reminders = ReminderSettings.defaults,
+    this.blocker = BlockerSettings.off,
     this.locale,
     this.lastCleanup,
   });
@@ -69,6 +71,9 @@ class SettingsState {
   /// Task, daily planning and inactivity reminders (#10).
   final ReminderSettings reminders;
 
+  /// App blocker and Do Not Disturb during focus (#7); Android only.
+  final BlockerSettings blocker;
+
   SettingsState copyWith({
     ThemeMode? themeMode,
     Locale? locale,
@@ -87,6 +92,7 @@ class SettingsState {
     bool? focusMinimalLayout,
     bool? collapseCompleted,
     ReminderSettings? reminders,
+    BlockerSettings? blocker,
   }) {
     return SettingsState(
       themeMode: themeMode ?? this.themeMode,
@@ -104,6 +110,7 @@ class SettingsState {
       focusMinimalLayout: focusMinimalLayout ?? this.focusMinimalLayout,
       collapseCompleted: collapseCompleted ?? this.collapseCompleted,
       reminders: reminders ?? this.reminders,
+      blocker: blocker ?? this.blocker,
     );
   }
 }

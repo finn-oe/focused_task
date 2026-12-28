@@ -1,0 +1,3 @@
+• New: app blocker. Choose distracting apps that stay closed off while you focus.
+• New: turn on Do Not Disturb automatically for your focus sessions.
+• Both are optional and are set up under Settings → Focus → App blocker.

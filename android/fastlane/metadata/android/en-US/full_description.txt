@@ -16,6 +16,7 @@ FOCUS
 • Park a stray thought with one line and stay on your task; review it afterwards and turn it into a task.
 • A minimal layout shows only the timer and your task.
 • Optionally pauses when you leave the app and keeps the screen awake.
+• App blocker: close off the apps you choose while you focus, and turn on Do Not Disturb. Optional; it uses Android's usage access only on your device.
 
 TRACK
 • Every minute of focused work is recorded, also across app switches, crashes and midnight.

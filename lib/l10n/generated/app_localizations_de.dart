@@ -1603,5 +1603,99 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get blockerTitle => 'App-Blocker';
+
+  @override
+  String get blockerHint => 'Ablenkende Apps beim Fokussieren sperren';
+
+  @override
+  String get blockerNeedsNoPause => 'Schalte „Pausieren, wenn minimiert oder gesperrt“ aus, um den App-Blocker zu nutzen.';
+
+  @override
+  String get blockerBlockApps => 'Apps beim Fokussieren sperren';
+
+  @override
+  String get blockerBlockAppsHint => 'Zeigt einen Sperrbildschirm, wenn du während des Fokus eine der gewählten Apps öffnest.';
+
+  @override
+  String get blockerUsageAccess => 'Zugriff auf Nutzungsdaten';
+
+  @override
+  String get blockerOverlayAccess => 'Über anderen Apps einblenden';
+
+  @override
+  String get blockerOverlayAccessHint => 'Nötig, damit sich der Sperrbildschirm über einer anderen App öffnen kann.';
+
+  @override
+  String get blockerDndAccess => 'Zugriff auf „Nicht stören“';
+
+  @override
+  String get blockerAccessGranted => 'Erteilt';
+
+  @override
+  String get blockerAccessMissing => 'Nicht erteilt';
+
+  @override
+  String get blockerGrant => 'Erteilen';
+
+  @override
+  String get blockerDnd => '„Nicht stören“ beim Fokussieren';
+
+  @override
+  String get blockerDndHint => 'Stummschaltet Benachrichtigungen, solange eine Fokus-Sitzung läuft.';
+
+  @override
+  String blockerApps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Gesperrte Apps ($count)', one: 'Gesperrte Apps (1)', zero: 'Gesperrte Apps');
+    return '$_temp0';
+  }
+
+  @override
+  String get blockerSearch => 'Apps suchen';
+
+  @override
+  String get blockerNoApps => 'Keine Apps gefunden.';
+
+  @override
+  String get blockerDisclosureTitle => 'Zugriff auf Nutzungsdaten';
+
+  @override
+  String get blockerDisclosureText =>
+      'Um Apps zu sperren, braucht Focused Task den Android-Zugriff auf Nutzungsdaten. Während einer Fokus-Sitzung liest die App, welche App im Vordergrund ist, ausschließlich um den Sperrbildschirm über den von dir gewählten Apps zu zeigen. Diese Information wird nicht gespeichert, nicht weitergegeben und verlässt dein Gerät nie.';
+
+  @override
+  String get blockerDisclosureAccept => 'Zustimmen';
+
+  @override
+  String get blockerAlertChannel => 'Gesperrte Apps';
+
+  @override
+  String blockerActiveTitle(String task) {
+    return 'Fokus läuft – $task';
+  }
+
+  @override
+  String get blockerActiveText => 'Die gewählten Apps sind gesperrt.';
+
+  @override
+  String blockerBreakTitle(String task) {
+    return 'Pause – $task';
+  }
+
+  @override
+  String get blockerBreakText => 'In der Pause sind keine Apps gesperrt.';
+
+  @override
+  String blockerBlockedMessage(String app, String task) {
+    return '$app ist gesperrt, während du an $task arbeitest';
+  }
+
+  @override
+  String get blockerCloseApp => 'App schließen';
+
+  @override
+  String get blockerBack => 'Zurück zu Focused Task';
+
+  @override
   String get commonClose => 'Schließen';
 }

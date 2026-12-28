@@ -73,6 +73,11 @@ compared to reality – so you can get a little more dedicated every day.
   interruption, once per switch; "I got distracted" counts one by hand. Coming back after a minute or more says how long
   you were away. Leaving during a break doesn't count. A **minimal layout** shows only the timer, the task and its main
   button (remembered).
+- **App blocker** (Android) – under Settings → Focus, only while "Pause when minimized or locked" is off: apps you choose
+  show a block screen while a focus session runs ("Close app" / "Back to Focused Task", plus a notification), each block
+  counts as an interruption, and Do Not Disturb can be turned on for the session. Breaks and pauses block nothing. It
+  needs usage access and "Display over other apps" (Do Not Disturb access for its switch); everything stays on
+  the device.
 - **Distraction inbox** – "Park a thought…" in focus mode saves a stray thought without leaving the task. Afterwards,
   "3 parked thoughts" on the plan and the finished screen opens a review: turn each into a task for today or tomorrow,
   or dismiss it (with undo).
