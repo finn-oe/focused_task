@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focused_task/core/platform/desktop.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/features/calendar/presentation/calendar_screen.dart';
 import 'package:focused_task/features/sessions/data/focus_session_repository_impl.dart';
@@ -17,6 +18,7 @@ import 'package:focused_task/features/tasks/data/repositories/task_repository_im
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/widgets/schedule_labels.dart';
 
+import '../test/helpers/fake_focus_guard.dart';
 import 'test_app.dart';
 
 void main() {
@@ -498,5 +500,31 @@ void main() {
     await tester.tapAndSettle(find.byType(Checkbox));
     expect(find.text('Send report'), findsOneWidget);
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+  });
+
+  testWidgets('app blocker: pick an app, it is blocked while focus runs and not afterwards', (tester) async {
+    final guard = FakeFocusGuard(
+      apps: const [LaunchableApp(packageName: 'com.example.social', name: 'Social')],
+    );
+    await TestApp.start(
+      tester,
+      size: const Size(1000, 1200),
+      preferences: const {'settings.locale': 'en', 'settings.pause_on_background': false},
+      focusGuard: guard,
+      seed: (database) => TaskRepositoryImpl(database).createTask(title: 'Deep work', assignedDate: DateTime.now(), sortOrder: 'a0'),
+    );
+
+    await tester.tapAndSettle(find.text('Settings'));
+    await tester.tapAndSettle(find.byKey(const Key('settingsAppBlocker')));
+    await tester.tapAndSettle(find.byKey(const Key('blockerEnabled')));
+    await tester.tapAndSettle(find.byKey(const Key('blockerApp-com.example.social')));
+
+    await tester.tapAndSettle(find.text('Plan'));
+    await tester.tapAndSettle(find.text('Start focus'));
+    expect(guard.blocking?.packages, ['com.example.social']);
+
+    guard.blocks = 1;
+    await tester.tapAndSettle(find.byTooltip('Exit focus'));
+    expect(guard.blocking, isNull);
   });
 }

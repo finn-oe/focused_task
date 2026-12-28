@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focused_task/core/routing/app_router.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/features/tasks/presentation/focus_mode/focus_request.dart';
 import 'package:focused_task/features/tasks/presentation/plan_mode/task_form_screen.dart';
 
+import '../helpers/fake_focus_guard.dart';
 import 'pump_app.dart';
 
 /// Opens each main screen on top of the started app.
@@ -70,6 +72,47 @@ void main() {
         await _onEveryPage(tester, () async {});
       });
     }
+  }
+
+  // The app blocker exists on Android only, so it needs its own guard and settings.
+  Future<void> openBlocker(WidgetTester tester, {Size size = const Size(400, 800), String locale = 'en'}) async {
+    final guard = FakeFocusGuard(
+      apps: const [LaunchableApp(packageName: 'com.example.social', name: 'A social network with a rather long name')],
+      usageAccess: false,
+      overlayAccess: false,
+      dndAccess: false,
+    );
+    final router = await pumpApp(
+      tester,
+      size: size,
+      focusGuard: guard,
+      preferences: {'settings.locale': locale, 'settings.pause_on_background': false, 'settings.block_apps': true, 'settings.do_not_disturb': true},
+    );
+    router.go(AppRoutes.appBlocker);
+    await tester.pumpAndSettle();
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('app blocker meets the accessibility guidelines (${brightness.name})', (tester) async {
+      final semantics = tester.ensureSemantics();
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      await openBlocker(tester);
+      await _onEveryPage(tester, () async {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      });
+      semantics.dispose();
+    });
+  }
+
+  for (final locale in ['en', 'de']) {
+    testWidgets('app blocker fits 360 px with text scale 2.0 ($locale)', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      await openBlocker(tester, size: const Size(360, 640), locale: locale);
+      await _onEveryPage(tester, () async {});
+    });
   }
 
   testWidgets('the rollover sheet fits with text scale 2.0', (tester) async {

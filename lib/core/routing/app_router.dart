@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:focused_task/core/providers/app_providers.dart';
+import 'package:focused_task/features/blocker/presentation/app_blocker_screen.dart';
+
 import 'package:focused_task/core/ui/app_shell.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/features/calendar/presentation/calendar_period.dart';
@@ -45,6 +48,9 @@ abstract final class AppRoutes {
 
   /// Reminders, dates and notifications (#10), below [settings].
   static const reminders = '/settings/reminders';
+
+  /// App blocker (#7, Android only), below [settings].
+  static const appBlocker = '/settings/app-blocker';
 
   /// Query parameter of [plan] with the shown day (`YYYY-MM-DD`); missing = today.
   static const dateParameter = 'date';
@@ -120,6 +126,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.plan}) {
                 routes: [
                   GoRoute(path: 'categories', builder: (context, state) => const CategoriesScreen()),
                   GoRoute(path: 'reminders', builder: (context, state) => const RemindersSettingsScreen()),
+                  GoRoute(
+                    path: 'app-blocker',
+                    redirect: (context, state) => ProviderScope.containerOf(context).read(focusGuardProvider).isSupported ? null : AppRoutes.settings,
+                    builder: (context, state) => const AppBlockerScreen(),
+                  ),
                 ],
               ),
             ],

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focused_task/core/database/app_database.dart';
 import 'package:focused_task/core/providers/app_providers.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
 import 'package:focused_task/main.dart';
 
 import '../test/helpers/fake_target_alarm.dart';
@@ -14,11 +15,12 @@ import '../test/helpers/fake_target_alarm.dart';
 ///
 /// Keep the [database] and [preferences] to "restart" the app with [restart] (a fresh widget tree, same data).
 class TestApp {
-  TestApp._(this.database, this.preferences, this.alarm);
+  TestApp._(this.database, this.preferences, this.alarm, this.focusGuard);
 
   final AppDatabase database;
   final SharedPreferences preferences;
   final FakeTargetAlarm alarm;
+  final FocusGuard focusGuard;
 
   /// Boots the app; English unless [preferences] say otherwise. [seed] fills the database before the first frame.
   ///
@@ -29,12 +31,13 @@ class TestApp {
     Size size = const Size(1199, 720),
     Map<String, Object> preferences = const {'settings.locale': 'en'},
     Future<void> Function(AppDatabase database)? seed,
+    FocusGuard focusGuard = const NoFocusGuard(),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues(preferences);
-    final app = TestApp._(AppDatabase(NativeDatabase.memory()), await SharedPreferences.getInstance(), FakeTargetAlarm());
+    final app = TestApp._(AppDatabase(NativeDatabase.memory()), await SharedPreferences.getInstance(), FakeTargetAlarm(), focusGuard);
     addTearDown(() async {
       // Unmount first: a flow that failed midway leaves the app's queries running, and close() would wait for them
       // forever, so every later flow (and the CI job) hung after one failure.
@@ -60,6 +63,7 @@ class TestApp {
           appDatabaseProvider.overrideWith((ref) => database),
           sharedPreferencesProvider.overrideWithValue(preferences),
           targetAlarmProvider.overrideWithValue(alarm),
+          focusGuardProvider.overrideWithValue(focusGuard),
         ],
         child: const FocusedTaskApp(),
       ),

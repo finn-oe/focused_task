@@ -3,6 +3,12 @@
 All notable changes to Focused Task. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 Every merged pull request is released as its own version (see "Releases" in `CLAUDE.md`).
 
+## [1.22.0] - 2026-12-28
+
+### Added
+- **App blocker** (Android): Settings → Focus → App blocker. Choose apps that are closed off while you focus; a block screen offers "Close app" and "Back to Focused Task", and each block counts as an interruption. Needs "Pause when minimized or locked" off, plus Android's usage access and "Display over other apps". (#7)
+- **Do Not Disturb while focusing** (Android): optionally turns it on for the focus session and off again for breaks, pauses and when you stop. (#7)
+
 ## [1.21.0] - 2026-12-28
 
 ### Added

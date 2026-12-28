@@ -2738,6 +2738,174 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 minute of break left} other{{count} minutes of break left}}'**
   String breakSemanticsRemaining(int count);
 
+  /// No description provided for @blockerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App blocker'**
+  String get blockerTitle;
+
+  /// No description provided for @blockerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Close off distracting apps while you focus'**
+  String get blockerHint;
+
+  /// No description provided for @blockerNeedsNoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off \"Pause when minimized or locked\" to use the app blocker.'**
+  String get blockerNeedsNoPause;
+
+  /// No description provided for @blockerBlockApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Block apps while focusing'**
+  String get blockerBlockApps;
+
+  /// No description provided for @blockerBlockAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a block screen when you open one of the chosen apps during focus.'**
+  String get blockerBlockAppsHint;
+
+  /// No description provided for @blockerUsageAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access'**
+  String get blockerUsageAccess;
+
+  /// No description provided for @blockerOverlayAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Display over other apps'**
+  String get blockerOverlayAccess;
+
+  /// No description provided for @blockerOverlayAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed so the block screen can open over another app.'**
+  String get blockerOverlayAccessHint;
+
+  /// No description provided for @blockerDndAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb access'**
+  String get blockerDndAccess;
+
+  /// No description provided for @blockerAccessGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get blockerAccessGranted;
+
+  /// No description provided for @blockerAccessMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted'**
+  String get blockerAccessMissing;
+
+  /// No description provided for @blockerGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant'**
+  String get blockerGrant;
+
+  /// No description provided for @blockerDnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb while focusing'**
+  String get blockerDnd;
+
+  /// No description provided for @blockerDndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Silences notifications while a focus session runs.'**
+  String get blockerDndHint;
+
+  /// No description provided for @blockerApps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Blocked apps} =1{Blocked apps (1)} other{Blocked apps ({count})}}'**
+  String blockerApps(int count);
+
+  /// No description provided for @blockerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps'**
+  String get blockerSearch;
+
+  /// No description provided for @blockerNoApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps found.'**
+  String get blockerNoApps;
+
+  /// No description provided for @blockerDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access'**
+  String get blockerDisclosureTitle;
+
+  /// No description provided for @blockerDisclosureText.
+  ///
+  /// In en, this message translates to:
+  /// **'To block apps, Focused Task needs Android\'s usage access. While a focus session runs, it reads which app is in front, only to show the block screen over the apps you chose. This information is not stored, not shared and never leaves your device.'**
+  String get blockerDisclosureText;
+
+  /// No description provided for @blockerDisclosureAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get blockerDisclosureAccept;
+
+  /// No description provided for @blockerAlertChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked apps'**
+  String get blockerAlertChannel;
+
+  /// No description provided for @blockerActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus active – {task}'**
+  String blockerActiveTitle(String task);
+
+  /// No description provided for @blockerActiveText.
+  ///
+  /// In en, this message translates to:
+  /// **'The apps you chose are blocked.'**
+  String get blockerActiveText;
+
+  /// No description provided for @blockerBreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break – {task}'**
+  String blockerBreakTitle(String task);
+
+  /// No description provided for @blockerBreakText.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps are not blocked during the break.'**
+  String get blockerBreakText;
+
+  /// No description provided for @blockerBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is blocked while you focus on {task}'**
+  String blockerBlockedMessage(String app, String task);
+
+  /// No description provided for @blockerCloseApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Close app'**
+  String get blockerCloseApp;
+
+  /// No description provided for @blockerBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Focused Task'**
+  String get blockerBack;
+
   /// No description provided for @commonClose.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,3 @@
+• Neu: App-Blocker. Wähle ablenkende Apps, die beim Fokussieren gesperrt sind.
+• Neu: „Nicht stören“ auf Wunsch automatisch während deiner Fokus-Sitzungen.
+• Beides ist optional: Einstellungen → Fokus → App-Blocker.

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:focused_task/core/providers/app_providers.dart';
 import 'package:focused_task/core/routing/app_router.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
 import 'package:focused_task/features/categories/domain/task_category.dart';
 import 'package:focused_task/features/tasks/domain/entities/task.dart';
@@ -48,7 +49,13 @@ FakeTaskRepository busyRepository() {
 }
 
 /// The real app (theme, router, navigation shell) on fakes, at [size] in logical pixels.
-Future<GoRouter> pumpApp(WidgetTester tester, {FakeTaskRepository? repository, Size size = const Size(400, 800), Map<String, Object> preferences = const {}}) async {
+Future<GoRouter> pumpApp(
+  WidgetTester tester, {
+  FakeTaskRepository? repository,
+  Size size = const Size(400, 800),
+  Map<String, Object> preferences = const {},
+  FocusGuard focusGuard = const NoFocusGuard(),
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -72,6 +79,7 @@ Future<GoRouter> pumpApp(WidgetTester tester, {FakeTaskRepository? repository, S
       ),
       targetAlarmProvider.overrideWithValue(FakeTargetAlarm()),
       notificationServiceProvider.overrideWithValue(FakeNotificationService()),
+      focusGuardProvider.overrideWithValue(focusGuard),
     ],
   );
   addTearDown(container.dispose);

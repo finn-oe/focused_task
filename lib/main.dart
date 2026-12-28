@@ -8,6 +8,7 @@ import 'package:focused_task/core/routing/app_router.dart';
 import 'package:focused_task/core/ui/motion.dart';
 import 'package:focused_task/core/ui/themes/app_themes.dart';
 import 'package:focused_task/core/services/desktop_shell.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
 import 'package:focused_task/core/services/notification_service.dart';
 import 'package:focused_task/core/services/target_alarm.dart';
 
@@ -27,6 +28,7 @@ Future<void> main() async {
         sharedPreferencesProvider.overrideWithValue(preferences),
         notificationServiceProvider.overrideWithValue(notifications),
         desktopShellProvider.overrideWithValue(desktopShell),
+        focusGuardProvider.overrideWithValue(createFocusGuard()),
       ],
       child: const FocusedTaskApp(),
     ),

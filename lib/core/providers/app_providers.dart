@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:focused_task/core/database/app_database.dart';
 import 'package:focused_task/core/l10n/l10n.dart';
 import 'package:focused_task/core/services/desktop_shell.dart';
+import 'package:focused_task/core/services/focus_guard.dart';
+import 'package:focused_task/features/blocker/domain/blocker_settings.dart';
+import 'package:focused_task/features/blocker/presentation/app_blocker_notifier.dart';
 import 'package:focused_task/core/services/notification_service.dart';
 import 'package:focused_task/core/services/target_alarm.dart';
 import 'package:focused_task/core/utils/date_utils.dart';
@@ -53,6 +56,17 @@ final notificationServiceProvider = Provider<NotificationService>((ref) => creat
 
 /// Target-duration alarm. Overridden in `main()` with an initialized instance, and with fakes in tests.
 final targetAlarmProvider = Provider<TargetAlarm>((ref) => createTargetAlarm(notifications: ref.watch(notificationServiceProvider)));
+
+/// App blocker and Do Not Disturb (#7). Overridden in `main()` with the platform's implementation and with a fake in tests.
+final focusGuardProvider = Provider<FocusGuard>((ref) => const NoFocusGuard());
+
+/// Permissions and installed apps for the app blocker settings.
+final appBlockerNotifierProvider = NotifierProvider.autoDispose<AppBlockerNotifier, AppBlockerState>(AppBlockerNotifier.new);
+
+/// The app blocker as it applies to focus: off while focus pauses when the app is minimised.
+final blockerSettingsProvider = Provider<BlockerSettings>((ref) {
+  return ref.watch(settingsNotifierProvider.select((settings) => settings.pauseOnBackground ? BlockerSettings.off : settings.blocker));
+});
 
 /// Desktop window and tray (#29). Overridden in `main()` with the platform's implementation and with a fake in tests.
 final desktopShellProvider = Provider<DesktopShell>((ref) => const NoDesktopShell());
